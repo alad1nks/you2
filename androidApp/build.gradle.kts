@@ -14,6 +14,9 @@ kotlin {
 }
 dependencies {
     implementation(projects.shared)
+    implementation(platform(libs.firebase.bom))
+    debugImplementation(libs.firebase.appcheck.debug)
+    releaseImplementation(libs.firebase.appcheck.playintegrity)
 
     implementation(libs.androidx.activity.compose)
 

@@ -1,0 +1,17 @@
+<resources>
+    <string name="nfc_title">Подключение брелка</string>
+    <string name="nfc_preparing">Ждём завершения загрузки аккаунта.</string>
+    <string name="nfc_claiming">Подключаем брелок…</string>
+    <string name="nfc_waiting">Ваш брелок подключён. Партнёру нужно приложить телефон к другому брелку и войти в свой аккаунт.</string>
+    <string name="nfc_paired">Вы связаны! Ваше общее пространство готово.</string>
+    <string name="nfc_cancelling">Отменяем подключение…</string>
+    <string name="nfc_invalid">Брелок не распознан. Проверьте ссылку.</string>
+    <string name="nfc_claimed">Этот брелок принадлежит другому аккаунту.</string>
+    <string name="nfc_conflict">Не удалось подключить: у аккаунта уже есть общее пространство или другой брелок. Для двух брелков нужны разные аккаунты.</string>
+    <string name="nfc_network">Нет соединения. Проверьте интернет и повторите попытку.</string>
+    <string name="nfc_access">Не удалось проверить доступ. Войдите заново или обратитесь в поддержку.</string>
+    <string name="nfc_unknown">Не удалось подключить брелок. Попробуйте ещё раз.</string>
+    <string name="nfc_retry">Повторить</string>
+    <string name="nfc_cancel">Отменить привязку</string>
+    <string name="nfc_close">Закрыть</string>
+</resources>

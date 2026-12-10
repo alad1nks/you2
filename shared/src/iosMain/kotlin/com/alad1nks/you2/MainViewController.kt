@@ -8,6 +8,7 @@ import com.alad1nks.you2.cloud.NativeCloudProvider
 import com.alad1nks.you2.cloud.NativeCloudRepository
 import com.alad1nks.you2.core.data.repository.WishesRepository
 import com.alad1nks.you2.di.PlatformModules
+import com.alad1nks.you2.nfc.NfcPairing
 import com.alad1nks.you2.ui.App
 import com.alad1nks.you2.ui.NativePhotoProvider
 import com.alad1nks.you2.ui.NativeSystemBarsProvider
@@ -20,6 +21,7 @@ fun mainViewController(
     cloudProvider: NativeCloudProvider,
     photoProvider: NativePhotoProvider,
     systemBars: NativeSystemBarsProvider,
+    nfcPairing: NfcPairing,
 ): UIViewController {
     val modules =
         PlatformModules +
@@ -32,5 +34,5 @@ fun mainViewController(
                     (it as? NativeCloudRepository)?.close()
                 }
             }
-    return ComposeUIViewController { App(platformModules = modules) }
+    return ComposeUIViewController { App(platformModules = modules, nfcPairing = nfcPairing) }
 }

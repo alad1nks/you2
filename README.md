@@ -591,6 +591,25 @@ errors. Unit tests use a fake auth client and do not create production Firebase 
 Android CI restores this file from the repository Actions secret `GOOGLE_SERVICES_JSON`. Set its value
 to the complete downloaded JSON. This secret is required for Android CI (and is unavailable to fork PRs).
 
+## NFC keyring pairing (requires Firebase deployment)
+
+Android and iOS accept `https://you2-ae09a.web.app/nfc/` links with a 43-character
+base64url token. The app preserves a pending token through login, waits for the
+profile, and calls the authenticated, App Check protected Firebase function.
+The first account waits; the second account creates the pair. Pending claims can
+be cancelled, and switching accounts does not transfer a pending token.
+
+The functions and Hosting files are prepared locally, not deployed automatically.
+Physical Android testing requires Hosting associations for the APK signing certificate,
+the functions/rules deployment and a registered App Check debug token. iOS Universal
+Links additionally require an Apple application identifier prefix and a signed app
+with Associated Domains. Without these steps a tag may still open the website or
+the claim may fail. Neither store installation nor deferred deep links are implemented.
+
+See [NFC setup and testing](functions/README.md) for deployment steps. The helper
+`./scripts/firebase.sh` reuses the project CLI and an existing Node 24 installation
+or Gradle-downloaded runtime; it installs no global tools.
+
 ## Android Firestore setup
 
 Use the **default `(default)` Cloud Firestore database**, Standard edition, in the same Firebase project

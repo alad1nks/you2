@@ -1,0 +1,17 @@
+<resources>
+    <string name="nfc_title">Connect your keyring</string>
+    <string name="nfc_preparing">Waiting for your account to finish loading.</string>
+    <string name="nfc_claiming">Connecting your keyring…</string>
+    <string name="nfc_waiting">Your keyring is connected. Your partner can now tap the other keyring and sign in.</string>
+    <string name="nfc_paired">You are connected! Your shared space is ready.</string>
+    <string name="nfc_cancelling">Cancelling the connection…</string>
+    <string name="nfc_invalid">This keyring is not recognised. Please check the link.</string>
+    <string name="nfc_claimed">This keyring belongs to another account.</string>
+    <string name="nfc_conflict">Unable to connect: an account already has a shared space or another keyring. Use separate accounts for the two keyrings.</string>
+    <string name="nfc_network">Could not connect. Check your internet connection and try again.</string>
+    <string name="nfc_access">Could not verify access. Sign in again or contact support.</string>
+    <string name="nfc_unknown">Could not connect the keyring. Please try again.</string>
+    <string name="nfc_retry">Try again</string>
+    <string name="nfc_cancel">Cancel connection</string>
+    <string name="nfc_close">Close</string>
+</resources>

@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+
+const base = 'http://127.0.0.1:5000';
+const links = await fetch(`${base}/.well-known/assetlinks.json`);
+assert.equal(links.status, 200);
+assert.match(links.headers.get('content-type'), /application\/json/);
+assert.equal((await links.json())[0].target.package_name, 'com.alad1nks.you2');
+const apple = await fetch(`${base}/.well-known/apple-app-site-association`);
+assert.equal(apple.status, 200);
+assert.match(apple.headers.get('content-type'), /application\/json/);
+assert(Array.isArray((await apple.json()).applinks.details));
+const token = 'a'.repeat(43);
+const page = await fetch(`${base}/nfc/${token}`);
+assert.equal(page.status, 200);
+assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
+assert.match(page.headers.get('cache-control'), /no-store/);
+const html = await page.text();
+assert(html.includes('you2'));
+assert(!html.includes(token));
+console.log('Hosting URL routing, associations and headers passed.');
