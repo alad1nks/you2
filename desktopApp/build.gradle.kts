@@ -30,7 +30,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
     implementation(projects.shared)
 
-    implementation(compose.desktop.currentOs)
+    implementation(libs.compose.ui)
     implementation(libs.kotlinx.coroutines.swing)
 
     implementation(libs.compose.uiToolingPreview)

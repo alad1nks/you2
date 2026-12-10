@@ -34,7 +34,12 @@ kotlin {
 
     android {
         namespace = "com.alad1nks.you2.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version =
+                release(libs.versions.android.compileSdk.get().toInt()) {
+                    minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+                }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
@@ -94,7 +99,7 @@ kotlin {
             implementation(projects.core.storage.datastore)
         }
         jsMain.dependencies {
-            implementation(npm("firebase", "13.2.0"))
+            npm("firebase", libs.versions.firebase.js.get())
             implementation(libs.wrappers.browser)
 
             implementation(projects.core.storage.js)
@@ -107,7 +112,6 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.roborazzi.compose.desktop)
             implementation(libs.compose.ui.test)
-            implementation(compose.desktop.currentOs)
         }
     }
 }
