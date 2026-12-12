@@ -1,6 +1,10 @@
 <resources>
     <string name="nfc_title">Connect your keyring</string>
-    <string name="nfc_preparing">Waiting for your account to finish loading.</string>
+    <string name="nfc_preparing">Waiting for your account. Check your internet connection.</string>
+    <string name="nfc_confirm">Connect this keyring to %1$s?</string>
+    <string name="nfc_connect">Connect</string>
+    <string name="nfc_forget">Discard scan</string>
+    <string name="nfc_status">View status</string>
     <string name="nfc_claiming">Connecting your keyring…</string>
     <string name="nfc_waiting">Your keyring is connected. Your partner can now tap the other keyring and sign in.</string>
     <string name="nfc_paired">You are connected! Your shared space is ready.</string>

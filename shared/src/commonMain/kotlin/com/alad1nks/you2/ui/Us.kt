@@ -157,6 +157,7 @@ internal fun AdaptiveSections.usContent(
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
             ) {
                 Column {
+                    NfcSettingsRow()
                     SettingsRow(
                         Res.string.your_profile,
                         stringResource(Res.string.edit_profile),

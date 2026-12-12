@@ -30,10 +30,10 @@ class NfcDialogTest {
             val state = mutableStateOf(NfcState(NfcPhase.WAITING, visible = true))
             setContent {
                 CompositionLocalProvider(LocalAppLocale provides locale) {
-                    AppTheme(darkTheme = false) { NfcDialog(state.value, {}, {}, {}) }
+                    AppTheme(darkTheme = false) { NfcDialog(state.value, {}, {}, {}, "alice@example.org", {}) }
                 }
             }
-            for (phase in listOf(NfcPhase.WAITING, NfcPhase.ERROR, NfcPhase.PAIRED)) {
+            for (phase in listOf(NfcPhase.CONFIRM, NfcPhase.WAITING, NfcPhase.ERROR, NfcPhase.PAIRED)) {
                 runOnIdle { state.value = NfcState(phase, NfcFailure.CONFLICT, true) }
                 onNodeWithTag("nfc-dialog").captureRoboImage("src/jvmTest/screenshots/nfc_${locale}_${phase.name}.png")
             }
@@ -46,16 +46,34 @@ class NfcDialogTest {
             var dismisses = 0
             var retries = 0
             var cancellations = 0
+            var confirmations = 0
             setContent {
                 CompositionLocalProvider(LocalAppLocale provides "ru") {
                     AppTheme(darkTheme = false) {
-                        NfcDialog(state.value, { dismisses++ }, { retries++ }, { cancellations++ })
+                        NfcDialog(
+                            state.value,
+                            { dismisses++ },
+                            { retries++ },
+                            { cancellations++ },
+                            "alice@example.org",
+                            { confirmations++ },
+                        )
                     }
                 }
             }
             onNodeWithText("Закрыть").assertIsDisplayed().performClick()
             onNodeWithText("Отменить привязку").assertIsDisplayed().performClick()
             runOnIdle { state.value = NfcState(NfcPhase.ERROR, NfcFailure.CONFLICT, true) }
+            onNodeWithText("Повторить").assertDoesNotExist()
+            onNodeWithText("Отменить привязку").assertDoesNotExist()
+            runOnIdle { state.value = NfcState(NfcPhase.CONFIRM, visible = true) }
+            onNodeWithText("alice@example.org", substring = true).assertIsDisplayed()
+            onNodeWithText("Подключить").assertIsDisplayed().performClick()
+            runOnIdle {
+                assertEquals(1, confirmations)
+                state.value = NfcState(NfcPhase.ERROR, NfcFailure.NETWORK, true)
+            }
+            onNodeWithText("Забыть сканирование").assertIsDisplayed()
             onNodeWithText("Повторить").assertIsDisplayed().performClick()
             runOnIdle {
                 assertEquals(1, dismisses)

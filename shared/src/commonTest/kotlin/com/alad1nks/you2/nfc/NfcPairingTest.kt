@@ -38,6 +38,8 @@ class NfcPairingTest {
         assertEquals(NfcPhase.PREPARING, pairing.state.value.phase)
         pairing.session("alice", true, restoring = false)
         pairing.session("alice", true, restoring = false)
+        assertTrue(client.calls.isEmpty())
+        pairing.confirm()
         assertEquals(listOf("alice" to token), client.calls)
         assertEquals("alice", client.saved?.userId)
         client.finish(NfcClaimStatus.WAITING, null)
@@ -53,6 +55,7 @@ class NfcPairingTest {
         val pairing = NfcPairing(client)
         pairing.session("alice", true, false)
         pairing.receiveUrl(url)
+        pairing.confirm()
         client.observeCallback(NfcClaimStatus.PAIRED, null)
         client.finish(NfcClaimStatus.WAITING, null)
         assertEquals(NfcPhase.PAIRED, pairing.state.value.phase)
@@ -61,7 +64,10 @@ class NfcPairingTest {
     @Test
     fun restartRetriesOnlyForBoundAccount() {
         val client = FakeClient(NfcPending(token, "alice"))
-        NfcPairing(client).session("alice", true, false)
+        val restored = NfcPairing(client)
+        restored.session("alice", true, false)
+        assertTrue(client.calls.isEmpty())
+        restored.confirm()
         assertEquals(listOf("alice" to token), client.calls)
         val other = FakeClient(NfcPending(token, "alice"))
         NfcPairing(other).session("bob", true, false)
@@ -75,6 +81,7 @@ class NfcPairingTest {
         val pairing = NfcPairing(client)
         pairing.session("alice", true, false)
         pairing.receiveUrl(url)
+        pairing.confirm()
         val finish = client.finish
         val observe = client.observeCallback
         pairing.session("bob", true, false)
@@ -91,6 +98,7 @@ class NfcPairingTest {
         val pairing = NfcPairing(client)
         pairing.session("alice", true, false)
         pairing.receiveUrl(url)
+        pairing.confirm()
         pairing.receiveUrl(url.replace(token, "b".repeat(43)))
         assertEquals(token, client.saved?.token)
         assertEquals(1, client.calls.size)
@@ -102,6 +110,7 @@ class NfcPairingTest {
         val pairing = NfcPairing(client)
         pairing.session("alice", true, false)
         pairing.receiveUrl(url)
+        pairing.confirm()
         client.finish(null, NfcFailure.NETWORK)
         pairing.session("alice", true, false)
         assertEquals(1, client.calls.size)
@@ -111,15 +120,16 @@ class NfcPairingTest {
     }
 
     @Test
-    fun cancellationClearsPendingOnlyAfterServerSuccess() {
+    fun waitingDiscardsTokenBeforeCancellation() {
         val client = FakeClient()
         val pairing = NfcPairing(client)
         pairing.session("alice", true, false)
         pairing.receiveUrl(url)
+        pairing.confirm()
         client.finish(NfcClaimStatus.WAITING, null)
         pairing.cancel()
         assertEquals(NfcPhase.CANCELLING, pairing.state.value.phase)
-        assertEquals(token, client.saved?.token)
+        assertNull(client.saved)
         client.cancelCallback(null)
         assertNull(client.saved)
         assertEquals(NfcPhase.IDLE, pairing.state.value.phase)
@@ -150,6 +160,143 @@ class NfcPairingTest {
         assertTrue(client.calls.isEmpty())
         pairing.close()
         assertFalse(pairing.receiveUrl(url))
+    }
+
+    @Test
+    fun signInBindsBeforeProfileIsReady() {
+        val client = FakeClient()
+        val pairing = NfcPairing(client)
+        pairing.receiveUrl(url)
+        pairing.session("alice", false, false)
+        assertEquals("alice", client.saved?.userId)
+        pairing.session(null, false, false)
+        pairing.session("bob", true, false)
+        assertNull(client.saved)
+        assertEquals(NfcPhase.IDLE, pairing.state.value.phase)
+    }
+
+    private fun waiting(client: FakeClient): NfcPairing =
+        NfcPairing(client).apply {
+            session("alice", true, false)
+            receiveUrl(url)
+            confirm()
+            client.finish(NfcClaimStatus.WAITING, null)
+        }
+
+    @Test
+    fun interruptedCancellationNeverReclaimsTheSlot() {
+        val client = FakeClient()
+        val pairing = waiting(client)
+        pairing.cancel()
+        pairing.close()
+        val restored = NfcPairing(client)
+        restored.session("alice", true, false)
+        client.observeCallback(NfcClaimStatus.NONE, null)
+        assertEquals(1, client.calls.size)
+        assertEquals(NfcPhase.IDLE, restored.state.value.phase)
+    }
+
+    @Test
+    fun cancellationElsewhereClearsWaiting() {
+        val client = FakeClient()
+        val pairing = waiting(client)
+        client.observeCallback(NfcClaimStatus.NONE, null)
+        assertEquals(NfcPhase.IDLE, pairing.state.value.phase)
+        assertNull(client.saved)
+    }
+
+    @Test
+    fun completedPairWinsCancellationInEitherOrder() {
+        for (snapshotFirst in listOf(true, false)) {
+            val client = FakeClient()
+            val pairing = waiting(client)
+            pairing.cancel()
+            if (snapshotFirst) client.observeCallback(NfcClaimStatus.PAIRED, null)
+            client.cancelCallback(NfcFailure.CONFLICT)
+            if (!snapshotFirst) client.observeCallback(NfcClaimStatus.PAIRED, null)
+            pairing.retry()
+            assertEquals(NfcPhase.PAIRED, pairing.state.value.phase)
+            assertNull(client.saved)
+        }
+    }
+
+    @Test
+    fun permanentFailureDoesNotRepeatOnRestart() {
+        for (failure in listOf(NfcFailure.INVALID_TAG, NfcFailure.CLAIMED, NfcFailure.CONFLICT)) {
+            val client = FakeClient()
+            val pairing = NfcPairing(client)
+            pairing.session("alice", true, false)
+            pairing.receiveUrl(url)
+            pairing.confirm()
+            client.finish(null, failure)
+            assertNull(client.saved)
+            pairing.dismiss()
+            NfcPairing(client).session("alice", true, false)
+            assertEquals(1, client.calls.size)
+        }
+    }
+
+    @Test
+    fun subscriptionRetryDoesNotClaimAgain() {
+        val client = FakeClient()
+        val pairing = waiting(client)
+        val old = client.observeCallback
+        old(null, NfcFailure.NETWORK)
+        assertEquals(NfcPhase.ERROR, pairing.state.value.phase)
+        pairing.retry()
+        assertEquals(1, client.unsubscribed)
+        client.observeCallback(NfcClaimStatus.WAITING, null)
+        old(NfcClaimStatus.NONE, null)
+        assertEquals(NfcPhase.WAITING, pairing.state.value.phase)
+        assertEquals(1, client.calls.size)
+    }
+
+    @Test
+    fun dismissingLocalScanDoesNotCancelRemoteClaim() {
+        val client = FakeClient()
+        val pairing = NfcPairing(client)
+        pairing.session("alice", true, false)
+        pairing.receiveUrl(url)
+        assertEquals(NfcPhase.CONFIRM, pairing.state.value.phase)
+        client.observeCallback(NfcClaimStatus.WAITING, null)
+        pairing.dismiss()
+        assertTrue(client.calls.isEmpty())
+        assertNull(client.saved)
+        assertEquals(NfcPhase.WAITING, pairing.state.value.phase)
+        pairing.dismiss()
+        assertFalse(pairing.state.value.visible)
+        pairing.reopen()
+        assertTrue(pairing.state.value.visible)
+    }
+
+    @Test
+    fun remoteCancellationBeatsDelayedClaimReply() {
+        val client = FakeClient()
+        val pairing = NfcPairing(client)
+        pairing.session("alice", true, false)
+        pairing.receiveUrl(url)
+        pairing.confirm()
+        client.observeCallback(NfcClaimStatus.WAITING, null)
+        client.observeCallback(NfcClaimStatus.NONE, null)
+        client.finish(NfcClaimStatus.WAITING, null)
+        assertEquals(NfcPhase.IDLE, pairing.state.value.phase)
+        assertNull(client.saved)
+    }
+
+    @Test
+    fun listenerFailureDuringClaimAllowsResubscription() {
+        val client = FakeClient()
+        val pairing = NfcPairing(client)
+        pairing.session("alice", true, false)
+        pairing.receiveUrl(url)
+        pairing.confirm()
+        client.observeCallback(null, NfcFailure.NETWORK)
+        client.finish(NfcClaimStatus.WAITING, null)
+        assertEquals(NfcPhase.ERROR, pairing.state.value.phase)
+        pairing.retry()
+        client.observeCallback(NfcClaimStatus.PAIRED, null)
+        assertEquals(NfcPhase.PAIRED, pairing.state.value.phase)
+        assertEquals(1, client.calls.size)
     }
 
     private class FakeClient(var saved: NfcPending? = null) : NfcClient {

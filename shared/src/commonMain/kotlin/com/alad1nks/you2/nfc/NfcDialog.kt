@@ -15,7 +15,10 @@ import com.alad1nks.you2.resources.generated.nfc_cancelling
 import com.alad1nks.you2.resources.generated.nfc_claimed
 import com.alad1nks.you2.resources.generated.nfc_claiming
 import com.alad1nks.you2.resources.generated.nfc_close
+import com.alad1nks.you2.resources.generated.nfc_confirm
 import com.alad1nks.you2.resources.generated.nfc_conflict
+import com.alad1nks.you2.resources.generated.nfc_connect
+import com.alad1nks.you2.resources.generated.nfc_forget
 import com.alad1nks.you2.resources.generated.nfc_invalid
 import com.alad1nks.you2.resources.generated.nfc_network
 import com.alad1nks.you2.resources.generated.nfc_paired
@@ -27,7 +30,14 @@ import com.alad1nks.you2.resources.generated.nfc_waiting
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun NfcDialog(state: NfcState, dismiss: () -> Unit, retry: () -> Unit, cancel: () -> Unit) {
+internal fun NfcDialog(
+    state: NfcState,
+    dismiss: () -> Unit,
+    retry: () -> Unit,
+    cancel: () -> Unit,
+    account: String,
+    confirm: () -> Unit,
+) {
     if (!state.visible || state.phase in listOf(NfcPhase.IDLE, NfcPhase.SIGN_IN)) return
     val busy = state.phase in listOf(NfcPhase.CLAIMING, NfcPhase.CANCELLING)
     val message =
@@ -69,24 +79,38 @@ internal fun NfcDialog(state: NfcState, dismiss: () -> Unit, retry: () -> Unit, 
         title = { Text(stringResource(Res.string.nfc_title)) },
         text = {
             Column {
-                Text(stringResource(message))
+                if (state.phase == NfcPhase.CONFIRM) {
+                    Text(stringResource(Res.string.nfc_confirm, account))
+                } else {
+                    Text(stringResource(message))
+                }
                 if (busy) CircularProgressIndicator()
             }
         },
         confirmButton = {
-            if (!busy) {
-                TextButton(onClick = if (state.phase == NfcPhase.ERROR) retry else dismiss) {
-                    Text(
-                        stringResource(
-                            if (state.phase == NfcPhase.ERROR) Res.string.nfc_retry else Res.string.nfc_close,
-                        ),
-                    )
+            when {
+                busy -> {
+                    Unit
+                }
+
+                state.phase == NfcPhase.CONFIRM -> {
+                    TextButton(confirm) { Text(stringResource(Res.string.nfc_connect)) }
+                }
+
+                state.phase == NfcPhase.ERROR && !state.permanentFailure -> {
+                    TextButton(retry) { Text(stringResource(Res.string.nfc_retry)) }
+                }
+
+                else -> {
+                    TextButton(dismiss) { Text(stringResource(Res.string.nfc_close)) }
                 }
             }
         },
         dismissButton = {
-            if (state.phase in listOf(NfcPhase.WAITING, NfcPhase.ERROR)) {
-                TextButton(onClick = cancel) { Text(stringResource(Res.string.nfc_cancel)) }
+            if (state.phase == NfcPhase.WAITING || (state.phase == NfcPhase.ERROR && state.observing)) {
+                TextButton(cancel) { Text(stringResource(Res.string.nfc_cancel)) }
+            } else if (state.phase == NfcPhase.CONFIRM || (state.phase == NfcPhase.ERROR && !state.permanentFailure)) {
+                TextButton(dismiss) { Text(stringResource(Res.string.nfc_forget)) }
             }
         },
     )

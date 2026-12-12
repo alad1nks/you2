@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.alad1nks.you2.auth.AuthForm
@@ -31,12 +32,21 @@ import com.alad1nks.you2.nfc.NfcDialog
 import com.alad1nks.you2.nfc.NfcPairing
 import com.alad1nks.you2.nfc.NfcPhase
 import com.alad1nks.you2.resources.generated.Res
+import com.alad1nks.you2.resources.generated.nfc_status
+import com.alad1nks.you2.resources.generated.nfc_title
 import com.alad1nks.you2.resources.generated.pair_close
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinApplication
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.koinConfiguration
+
+private val LocalNfcStatus = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+@Composable
+internal fun NfcSettingsRow() {
+    LocalNfcStatus.current?.let { SettingsRow(Res.string.nfc_title, stringResource(Res.string.nfc_status), it) }
+}
 
 @Composable
 fun App(
@@ -77,7 +87,8 @@ fun App(
             }
         }
         AppTheme(darkTheme = darkTheme) {
-            CompositionLocalProvider(LocalAppLocale provides language.code) {
+            val reopen = if (nfc?.observing == true) nfcPairing::reopen else null
+            CompositionLocalProvider(LocalAppLocale provides language.code, LocalNfcStatus provides reopen) {
                 Surface(Modifier.fillMaxSize()) {
                     if (auth.user != null) {
                         auth.error?.let { error ->
@@ -98,7 +109,7 @@ fun App(
                                 CircularProgressIndicator()
                             }
                         } else if (authViewModel.isAvailable && auth.user == null) {
-                            if (nfc?.phase == NfcPhase.SIGN_IN && nfcPairing != null) {
+                            if (nfc?.phase == NfcPhase.SIGN_IN) {
                                 AuthForm(
                                     auth,
                                     authViewModel,
@@ -140,8 +151,15 @@ fun App(
                             }
                         }
                     }
-                    if (nfc != null && nfcPairing != null && !auth.restoringSession) {
-                        NfcDialog(nfc, nfcPairing::dismiss, nfcPairing::retry, nfcPairing::cancel)
+                    if (nfc != null && !auth.restoringSession) {
+                        NfcDialog(
+                            nfc,
+                            nfcPairing::dismiss,
+                            nfcPairing::retry,
+                            nfcPairing::cancel,
+                            auth.user?.let { it.email.ifBlank { it.id } }.orEmpty(),
+                            nfcPairing::confirm,
+                        )
                     }
                 }
             }

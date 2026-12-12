@@ -1,6 +1,10 @@
 <resources>
     <string name="nfc_title">Салпыншақты қосу</string>
-    <string name="nfc_preparing">Аккаунттың жүктелуін күтіп жатырмыз.</string>
+    <string name="nfc_preparing">Аккаунттың жүктелуін күтіп жатырмыз. Интернет байланысын тексеріңіз.</string>
+    <string name="nfc_confirm">Салпыншақты %1$s аккаунтына қосасыз ба?</string>
+    <string name="nfc_connect">Қосу</string>
+    <string name="nfc_forget">Сканерлеуді ұмыту</string>
+    <string name="nfc_status">Күйі</string>
     <string name="nfc_claiming">Салпыншақ қосылып жатыр…</string>
     <string name="nfc_waiting">Салпыншақ қосылды. Серіктесіңіз телефонды екінші салпыншаққа жақындатып, өз аккаунтына кіруі керек.</string>
     <string name="nfc_paired">Сіздер қосылдыңыздар! Ортақ кеңістік дайын.</string>

@@ -1,6 +1,10 @@
 <resources>
     <string name="nfc_title">Подключение брелка</string>
-    <string name="nfc_preparing">Ждём завершения загрузки аккаунта.</string>
+    <string name="nfc_preparing">Ждём загрузки аккаунта. Проверьте подключение к интернету.</string>
+    <string name="nfc_confirm">Подключить брелок к аккаунту %1$s?</string>
+    <string name="nfc_connect">Подключить</string>
+    <string name="nfc_forget">Забыть сканирование</string>
+    <string name="nfc_status">Статус</string>
     <string name="nfc_claiming">Подключаем брелок…</string>
     <string name="nfc_waiting">Ваш брелок подключён. Партнёру нужно приложить телефон к другому брелку и войти в свой аккаунт.</string>
     <string name="nfc_paired">Вы связаны! Ваше общее пространство готово.</string>
