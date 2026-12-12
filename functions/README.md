@@ -51,6 +51,9 @@ not install global tools or alter shell profiles. Functions dependencies are loc
 and locked in `functions/package-lock.json`. On a fresh checkout, use `npm ci` in
 `firebase-tests` and `functions` with a supported Node runtime.
 
+On Windows, use `.\scripts\firebase.ps1` in place of `./scripts/firebase.sh`.
+It looks for Node on PATH and then in the Gradle cache. Use `.\gradlew.bat` for Gradle.
+
 From the repository root:
 
 ```sh
@@ -84,7 +87,7 @@ NFC dispatch must be checked on physical devices after deployment.
 4. Install `androidApp/build/outputs/apk/debug/androidApp-debug.apk` on each Android
    device. Debug builds use the App Check debug provider; release builds contain
    only the Play Integrity provider. Enable/configure App Check for the Firebase app.
-5. Sign in and tap a registered test keyring. The App Check SDK prints a **device
+5. Sign in, tap a registered test keyring and confirm the account. The App Check SDK prints a **device
    debug token** in local Logcat. Register it in Firebase Console → App Check → app
    menu → Manage debug tokens, then retry. Do this for each test installation.
    Keep these tokens out of Git and public logs. Do not disable function enforcement.
@@ -98,8 +101,8 @@ and inspect `adb shell pm get-app-links com.alad1nks.you2`. Test a real NFC tap 
 an ordinary HTTPS link. An explicit adb intent can test routing in isolation but
 is not proof of domain verification.
 
-The current locally generated associations use this machine's debug certificate
-and intentionally contain no iOS app IDs. Before a public release, regenerate with
+Running the Android-only preparation command generates no iOS app IDs.
+Before a public release, regenerate with
 the production/Play App Signing certificate, remove debug association credentials,
 and configure the production App Check provider. App Links do not preserve a link
 through store installation; that remains a separate feature.
@@ -110,7 +113,7 @@ The host forwards Universal Links and background NFC NDEF URL payloads to the sa
 coordinator. Google sign-in URL callbacks retain their existing handling. Pending
 claims survive restart and are bound to an account once submitted. The Xcode target
 includes FirebaseFunctions, FirebaseAppCheck, Associated Domains and App Attest.
-Debug uses the App Check debug provider; release uses App Attest.
+Debug uses the App Check debug provider. Release uses App Attest.
 
 For a physical iPhone, configure Apple signing and Associated Domains, register
 App Check and supply the actual **application identifier prefix** (usually the Team
@@ -120,10 +123,27 @@ compilation only; it cannot validate an NFC tap or production attestation.
 
 ## UI and release checks
 
-The shared UI opens authentication for an incoming tag, waits for profile readiness,
-then shows connecting/waiting/success/error states with retry and cancellation.
+The shared UI opens authentication for an incoming tag, binds it to the first
+signed-in account immediately and asks for confirmation once the profile is ready.
+An interrupted scan requires confirmation again. Once the server confirms a
+reservation, the client discards the token and restores status from Firestore.
+Closing a scan does not cancel a reservation. Reopen a waiting reservation from
+settings to cancel it. If cancellation is interrupted, check the status again and
+retry cancellation only if the reservation is still present.
 The pending token is not displayed. Late callbacks after account changes are ignored.
 On Android the pending file is in `noBackupFilesDir`; on iOS it is in app preferences.
+
+Check these scenarios on the test kit before release:
+
+- Scan while signed out, sign in and switch accounts before confirming. The new
+  account must not inherit the scan.
+- Close the waiting dialog, reopen it in settings, cancel and restart. The slot
+  must remain free. Repeat with cancellation from another device on the same account.
+- Complete the pair from the other keyring while cancelling. If pairing wins,
+  both accounts must show the shared space. If cancellation wins, only the second
+  account should be waiting.
+- Interrupt connectivity while waiting, then reconnect. Recover the reservation
+  without scanning again. An unregistered tag should not prompt again after restart.
 
 No screenshot references have been generated on macOS. Before creating a PR, run
 Generate screenshots on the task branch in CI and review the PNG changes as required

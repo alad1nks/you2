@@ -594,10 +594,11 @@ to the complete downloaded JSON. This secret is required for Android CI (and is 
 ## NFC keyring pairing (requires Firebase deployment)
 
 Android and iOS accept `https://you2-ae09a.web.app/nfc/` links with a 43-character
-base64url token. The app preserves a pending token through login, waits for the
-profile, and calls the authenticated, App Check protected Firebase function.
-The first account waits; the second account creates the pair. Pending claims can
-be cancelled, and switching accounts does not transfer a pending token.
+base64url token. The app binds a scan to the first signed-in account. After the
+profile loads, confirm the displayed account to submit the scan to Firebase.
+The first account waits for the second to complete the pair. Once a reservation
+is confirmed, the app discards the token and restores its status from Firestore.
+Open the keyring row in settings to check or cancel a waiting reservation.
 
 The functions and Hosting files are prepared locally, not deployed automatically.
 Physical Android testing requires Hosting associations for the APK signing certificate,
@@ -606,9 +607,9 @@ Links additionally require an Apple application identifier prefix and a signed a
 with Associated Domains. Without these steps a tag may still open the website or
 the claim may fail. Neither store installation nor deferred deep links are implemented.
 
-See [NFC setup and testing](functions/README.md) for deployment steps. The helper
-`./scripts/firebase.sh` reuses the project CLI and an existing Node 24 installation
-or Gradle-downloaded runtime; it installs no global tools.
+See [NFC setup and testing](functions/README.md) for deployment steps. Both
+`./scripts/firebase.sh` and `.\scripts\firebase.ps1` use the project CLI and an
+existing Node 24 installation or Gradle-downloaded runtime.
 
 ## Android Firestore setup
 
