@@ -1,0 +1,21 @@
+<resources>
+    <string name="nfc_title">Салпыншақты қосу</string>
+    <string name="nfc_preparing">Аккаунттың жүктелуін күтіп жатырмыз. Интернет байланысын тексеріңіз.</string>
+    <string name="nfc_confirm">Салпыншақты %1$s аккаунтына қосасыз ба?</string>
+    <string name="nfc_connect">Қосу</string>
+    <string name="nfc_forget">Сканерлеуді ұмыту</string>
+    <string name="nfc_status">Күйі</string>
+    <string name="nfc_claiming">Салпыншақ қосылып жатыр…</string>
+    <string name="nfc_waiting">Салпыншақ қосылды. Серіктесіңіз телефонды екінші салпыншаққа жақындатып, өз аккаунтына кіруі керек.</string>
+    <string name="nfc_paired">Сіздер қосылдыңыздар! Ортақ кеңістік дайын.</string>
+    <string name="nfc_cancelling">Қосу тоқтатылып жатыр…</string>
+    <string name="nfc_invalid">Салпыншақ танылмады. Сілтемені тексеріңіз.</string>
+    <string name="nfc_claimed">Бұл салпыншақ басқа аккаунтқа тиесілі.</string>
+    <string name="nfc_conflict">Қосу мүмкін болмады: аккаунтта ортақ кеңістік немесе басқа салпыншақ бар. Екі салпыншақ үшін екі бөлек аккаунт қажет.</string>
+    <string name="nfc_network">Байланыс жоқ. Интернетті тексеріп, қайталап көріңіз.</string>
+    <string name="nfc_access">Қолжетімділікті тексеру мүмкін болмады. Қайта кіріңіз немесе қолдау қызметіне хабарласыңыз.</string>
+    <string name="nfc_unknown">Салпыншақты қосу мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="nfc_retry">Қайталау</string>
+    <string name="nfc_cancel">Байланыстырудан бас тарту</string>
+    <string name="nfc_close">Жабу</string>
+</resources>

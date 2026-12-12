@@ -75,6 +75,12 @@ service cloud.firestore {
         invite.expiresAt > request.time && getAfter(invitePath(id)).data.usedBy == uid();
     }
 
+    // Only the trusted NFC functions may mutate kit ownership and claims.
+    // nfcTags and nfcKits have no client allow rules, including get/list.
+    match /nfcClaims/{userId} {
+      allow get: if signedIn() && uid() == userId;
+    }
+
     match /users/{userId} {
       allow get: if signedIn() && (uid() == userId ||
         (resource.data.coupleId != null && get(userPath(uid())).data.coupleId == resource.data.coupleId && member(resource.data.coupleId)));

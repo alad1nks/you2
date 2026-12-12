@@ -12,6 +12,8 @@
 		A11A00000000000000000002 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A11A00000000000000000004 /* FirebaseCore */; };
 		A11A00000000000000000006 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A11A00000000000000000007 /* FirebaseFirestore */; };
 		A11A00000000000000000008 = {isa = PBXBuildFile; productRef = A11A00000000000000000009; };
+        CFCF00000000000000000001 /* FirebaseFunctions */ = {isa = PBXBuildFile; productRef = CFCF00000000000000000002; };
+        CFCF00000000000000000003 /* FirebaseAppCheck */ = {isa = PBXBuildFile; productRef = CFCF00000000000000000004; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +56,8 @@
 				A11A00000000000000000002 /* FirebaseCore in Frameworks */,
 				A11A00000000000000000006 /* FirebaseFirestore in Frameworks */,
                 A11A00000000000000000008,
+                CFCF00000000000000000001,
+                CFCF00000000000000000003,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -103,6 +107,8 @@
 				A11A00000000000000000004 /* FirebaseCore */,
 				A11A00000000000000000007 /* FirebaseFirestore */,
                 A11A00000000000000000009,
+                CFCF00000000000000000002,
+                CFCF00000000000000000004,
 			);
 			productName = iosApp;
 			productReference = B8A7A6B806CE4345EAD96DD7 /* you2.app */;
@@ -325,6 +331,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
+                CODE_SIGN_ENTITLEMENTS = iosApp/you2.entitlements;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -353,6 +360,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
+                CODE_SIGN_ENTITLEMENTS = iosApp/you2.entitlements;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -429,6 +437,8 @@
             productName = FirebaseFirestore;
         };
         A11A00000000000000000009 = {isa = XCSwiftPackageProductDependency; package = A11A00000000000000000005; productName = FirebaseStorage; };
+        CFCF00000000000000000002 = {isa = XCSwiftPackageProductDependency; package = A11A00000000000000000005; productName = FirebaseFunctions; };
+        CFCF00000000000000000004 = {isa = XCSwiftPackageProductDependency; package = A11A00000000000000000005; productName = FirebaseAppCheck; };
 /* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 00C3A908F99665271C4122AB /* Project object */;

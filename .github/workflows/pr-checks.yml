@@ -26,6 +26,12 @@ jobs:
         working-directory: firebase-tests
       - run: npm test
         working-directory: firebase-tests
+      - run: npm ci --ignore-scripts
+        working-directory: functions
+      - name: NFC callable handlers with Admin SDK
+        run: >-
+          ./scripts/firebase.sh emulators:exec --project demo-you2 --only firestore
+          "node --test functions/test/callable.test.js"
 
   screenshot-tests:
     name: Screenshot tests

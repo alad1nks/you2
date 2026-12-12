@@ -1,5 +1,6 @@
 package com.alad1nks.you2
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -7,15 +8,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.alad1nks.you2.nfc.FirebaseNfcClient
+import com.alad1nks.you2.nfc.NfcPairing
 import com.alad1nks.you2.ui.App
 
 class MainActivity : ComponentActivity() {
+    private lateinit var nfcPairing: NfcPairing
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        nfcPairing = NfcPairing(FirebaseNfcClient(applicationContext))
+        // A recreation restores persisted state instead of replaying the launch intent.
+        if (savedInstanceState == null) intent?.dataString?.let(nfcPairing::receiveUrl)
 
         setContent {
-            App(onDarkThemeChanged = { darkTheme ->
+            App(nfcPairing = nfcPairing, onDarkThemeChanged = { darkTheme ->
                 val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -23,5 +31,16 @@ class MainActivity : ComponentActivity() {
                 }
             })
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.dataString?.let(nfcPairing::receiveUrl)
+    }
+
+    override fun onDestroy() {
+        nfcPairing.close()
+        super.onDestroy()
     }
 }

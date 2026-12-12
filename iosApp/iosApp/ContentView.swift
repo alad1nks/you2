@@ -3,26 +3,28 @@ import SwiftUI
 import Shared
 
 struct ComposeView: UIViewControllerRepresentable {
+    let nfcPairing: NfcPairing
     let authProvider: NativeAuthProvider
     let cloudProvider: NativeCloudProvider
     let photoProvider: NativePhotoProvider
     @ObservedObject var systemBars: SystemBarsState
 
     func makeUIViewController(context: Self.Context) -> UIViewController {
-        MainViewControllerKt.mainViewController(authProvider: authProvider, cloudProvider: cloudProvider, photoProvider: photoProvider, systemBars: systemBars)
+        MainViewControllerKt.mainViewController(authProvider: authProvider, cloudProvider: cloudProvider, photoProvider: photoProvider, systemBars: systemBars, nfcPairing: nfcPairing)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Self.Context) {}
 }
 
 struct ContentView: View {
+    let nfcPairing: NfcPairing
     let authProvider: NativeAuthProvider
     let cloudProvider: NativeCloudProvider
     let photoProvider: NativePhotoProvider
     @ObservedObject var systemBars: SystemBarsState
 
     var body: some View {
-        ComposeView(authProvider: authProvider, cloudProvider: cloudProvider, photoProvider: photoProvider, systemBars: systemBars)
+        ComposeView(nfcPairing: nfcPairing, authProvider: authProvider, cloudProvider: cloudProvider, photoProvider: photoProvider, systemBars: systemBars)
             .ignoresSafeArea()
             .statusBarHidden(systemBars.hidden)
             .persistentSystemOverlays(systemBars.hidden ? .hidden : .automatic)

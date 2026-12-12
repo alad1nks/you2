@@ -262,6 +262,7 @@ internal fun UnpairedExperience(
                                             border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
                                         ) {
                                             Column {
+                                                NfcSettingsRow()
                                                 SettingsRow(
                                                     Res.string.your_profile,
                                                     stringResource(Res.string.edit_profile),
