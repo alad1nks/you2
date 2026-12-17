@@ -90,6 +90,7 @@ service cloud.firestore {
         nameValid(request.resource.data.name) &&
         (request.resource.data.coupleId == resource.data.coupleId ||
           (resource.data.coupleId == null && request.resource.data.coupleId is string &&
+            request.resource.data.coupleId.matches('[A-Za-z0-9_-]+') &&
             uid() in getAfter(couplePath(request.resource.data.coupleId)).data.memberIds));
     }
 
@@ -104,7 +105,8 @@ service cloud.firestore {
         getAfter(invitePath(request.resource.data.inviteId)).data.ownerId == uid();
       allow update: if signedIn() && resource.data.memberIds.size() == 1 && (
         (resource.data.memberIds == [uid()] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteId']) &&
-          codeValid(request.resource.data.inviteId) &&
+          // Renewal must issue a fresh code. A superseded bearer link stays invalid.
+          codeValid(request.resource.data.inviteId) && !exists(invitePath(request.resource.data.inviteId)) &&
           getAfter(invitePath(request.resource.data.inviteId)).data.ownerId == uid() &&
           getAfter(invitePath(request.resource.data.inviteId)).data.coupleId == coupleId) ||
         (!(uid() in resource.data.memberIds) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds']) &&

@@ -19,6 +19,24 @@ Only that user can read their claim. Clients cannot read kit/tag documents or
 write any NFC documents. Do not put real tag tokens in source control or logs.
 Existing manually provisioned kits using this schema do not need to be recreated.
 
+## Permanent membership
+
+The guarantee applies to Firebase Auth UIDs and the provisioned kit records.
+A one-member invitation space already reserves its owner's profile. The owner can
+issue a fresh invitation, but cannot reactivate a superseded code. Once two UIDs
+are recorded, neither member can delete the space or profile, clear or redirect
+the profile link, replace a member, or release the paired kit through client
+writes or these callables. Signing out only ends the local session. Members can
+still delete wishes and photos. Storage authorization uses the Firestore member
+list and cannot change it.
+
+This assumes consistent initial records and stable UID and tag mappings. A new
+UID is a different account. Privileged operators and Admin SDK code with write
+access bypass client rules and can break these invariants, including by deleting
+a profile, reassigning a UID or reprovisioning a tag. Preserve all membership
+records together during maintenance and restores. NFC rejects inconsistent
+reservations instead of repairing them.
+
 ## Calls
 
 `claimNfcTag({ token, expectedUserId })` uses the caller's Firebase Auth identity, requires an
