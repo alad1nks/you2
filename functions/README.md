@@ -82,7 +82,7 @@ NFC dispatch must be checked on physical devices after deployment.
    `hosting/verify.mjs` validates them before Hosting deployment.
 3. Review and deploy the prepared release when authorized:
    `./scripts/firebase.sh deploy --project you2-ae09a --only functions:nfc,firestore:rules,hosting`.
-   This updates Functions and Rules plus the currently unpublished Hosting site.
+   This updates Functions, Rules and Hosting.
    It does not create, reset or overwrite kit documents or user data.
 4. Install `androidApp/build/outputs/apk/debug/androidApp-debug.apk` on each Android
    device. Debug builds use the App Check debug provider; release builds contain
@@ -101,11 +101,28 @@ and inspect `adb shell pm get-app-links com.alad1nks.you2`. Test a real NFC tap 
 an ordinary HTTPS link. An explicit adb intent can test routing in isolation but
 is not proof of domain verification.
 
-Running the Android-only preparation command generates no iOS app IDs.
-Before a public release, regenerate with
-the production/Play App Signing certificate, remove debug association credentials,
-and configure the production App Check provider. App Links do not preserve a link
-through store installation; that remains a separate feature.
+## Android release checks
+
+Verify the actual APK with `apksigner verify --print-certs you2.apk`. Register its
+certificate SHA-256 in Firebase and SHA-1 for Google sign-in. For Play distribution,
+check the app signing certificate in Play Console separately from the upload key.
+Pass all trusted SHA-256 fingerprints as one comma-separated argument in colon-delimited
+hex, e.g. `node hosting/prepare.mjs "CI_SHA256,PLAY_SHA256"`. This replaces both
+association files. Include the iOS argument below to retain Universal Links.
+Omit debug certificates before public launch.
+
+For association changes alone, deploy with
+`./scripts/firebase.sh deploy --only hosting --project you2-ae09a`.
+Run `node hosting/test.mjs --live` to compare the published files with local output.
+Install the APK on a separate device if debug is signed differently. Check
+`adb shell pm get-app-links com.alad1nks.you2` for `verified` and open a test
+link without specifying a package.
+
+Enable the Play Integrity API and confirm the Cloud project link in Play Console.
+App Links verification does not verify App Check. With the default
+`PLAY_RECOGNIZED` requirement, an unpublished APK cannot pass attestation.
+Test the Play-distributed build on a physical device before sign-off.
+See [Firebase's distribution guidance](https://firebase.google.com/docs/app-check/android/play-integrity-provider).
 
 ## iOS preparation
 
