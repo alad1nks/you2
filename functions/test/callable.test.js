@@ -47,3 +47,27 @@ test('Admin SDK serializes competing claims and cancellation frees the slot', as
   assert.equal((await db.doc('nfcKits/kit').get()).data().ownerA, null);
   assert.equal((await invoke('bob', tokens[0])).status, 'waiting');
 });
+
+test('cancel racing completion either frees A or preserves the complete kit', async () => {
+  await invoke('alice', tokens[0]);
+  const read = async path => (await db.doc(path).get()).data();
+  const [cancelled, result] = await Promise.allSettled([
+    cancelNfcClaim.run({ auth: { uid: 'alice' }, data: { expectedUserId: 'alice' } }),
+    invoke('bob', tokens[1]),
+  ]);
+  assert.equal(result.status, 'fulfilled');
+  const kit = await read('nfcKits/kit');
+  assert.equal(kit.ownerB, 'bob');
+  if (cancelled.status === 'fulfilled') {
+    assert.equal(result.value.status, 'waiting');
+    assert.equal(kit.ownerA, null);
+    assert.equal(kit.coupleId, null);
+    assert.equal(await read('nfcClaims/alice'), undefined);
+  } else {
+    assert.equal(cancelled.reason.code, 'failed-precondition');
+    assert.equal(result.value.status, 'paired');
+    assert.equal(kit.ownerA, 'alice');
+    assert.equal(kit.coupleId, result.value.coupleId);
+    assert.deepEqual((await read('couples/' + kit.coupleId)).memberIds, ['alice', 'bob']);
+  }
+});

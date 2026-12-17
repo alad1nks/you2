@@ -171,6 +171,7 @@ test('renewal invalidates the previous invitation', async () => {
   batch.set(doc(client, 'invites', nextCode), invitation('alice', 'pair'));
   await assertSucceeds(batch.commit());
   await assertFails(join());
+  await assertFails(updateDoc(doc(client, 'couples/pair'), { inviteId: code }));
   await assertSucceeds(join('bob', nextCode));
 });
 
@@ -282,4 +283,32 @@ test('wish image references accept private paths and reject foreign or malformed
   }
   await assertFails(updateDoc(ref, { 'content.attachments': Array(13).fill(path), updatedAt: serverTimestamp() }));
   await assertSucceeds(updateDoc(ref, { 'content.cover': null, 'content.attachments': ['PLANS', path], updatedAt: serverTimestamp() }));
+});
+
+test('neither partner can leave, erase the link, reopen or switch to a live invitation', async () => {
+  await paired();
+  await profile('eve');
+  const eve = db('eve');
+  const batch = writeBatch(eve);
+  batch.set(doc(eve, 'couples/other'), { memberIds: ['eve'], inviteId: nextCode, createdAt: serverTimestamp() });
+  batch.update(doc(eve, 'users/eve'), { name: 'Eve', coupleId: 'other' });
+  batch.set(doc(eve, 'invites', nextCode), invitation('eve', 'other'));
+  await batch.commit();
+  for (const uid of ['alice', 'bob']) {
+    const client = db(uid);
+    const pair = doc(client, 'couples/pair');
+    const me = doc(client, 'users', uid);
+    await assertFails(deleteDoc(pair));
+    await assertFails(deleteDoc(me));
+    await assertFails(setDoc(me, { name: uid }));
+    await assertFails(updateDoc(me, { coupleId: null }));
+    await assertFails(updateDoc(pair, { memberIds: [uid] }));
+    await assertFails(updateDoc(pair, { memberIds: [uid, 'eve'] }));
+    await assertFails(updateDoc(pair, { inviteId: nextCode }));
+    await assertFails(updateDoc(doc(client, 'invites', code), { usedBy: null }));
+    await assertFails(join(uid, nextCode));
+    assert.equal((await getDoc(me)).data().coupleId, 'pair');
+    assert.deepEqual((await getDoc(pair)).data().memberIds, ['alice', 'bob']);
+  }
+  assert.equal((await getDoc(doc(eve, 'invites', nextCode))).data().usedBy, null);
 });

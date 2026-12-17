@@ -15,10 +15,16 @@ function validId(id) {
   return typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 }
 
+function waiting(claim) {
+  return claim?.status === 'waiting' && claim.coupleId === null;
+}
+
 function validateKit(kit) {
   requireState(kit && typeof kit.active === 'boolean' &&
     [kit.ownerA, kit.ownerB].every(id => id === null || (typeof id === 'string' && id.length > 0 && !id.includes('/'))) &&
-    (kit.coupleId === null || validId(kit.coupleId)), 'Invalid kit configuration.');
+    (kit.coupleId === null
+      ? kit.ownerA === null || kit.ownerB === null
+      : validId(kit.coupleId) && kit.ownerA !== null && kit.ownerB !== null && kit.ownerA !== kit.ownerB), 'Invalid kit configuration.');
 }
 
 // db uses the Admin Firestore transaction API. The emulator tests adapt the Web SDK
@@ -64,6 +70,8 @@ export async function claimTag(db, uid, token, timestamp) {
       return { status: 'paired', coupleId: kit.coupleId };
     }
 
+    // A reservation and its owner must agree before either can be rewritten.
+    requireState(kit[ownerKey] === null ? !previous : waiting(previous), 'Claim ownership has changed.');
     // Ordinary invites remain available while waiting. Rechecking both profiles in
     // this transaction prevents an NFC claim from replacing a concurrently formed pair.
     requireState(user.coupleId === null, 'You already have a shared space.');
@@ -79,7 +87,9 @@ export async function claimTag(db, uid, token, timestamp) {
     const partnerClaim = (await tx.get(partnerClaimRef)).data();
     requireState(partner && partner.coupleId === null, 'Your partner already has a shared space.');
     requireState(partnerClaim?.kitId === tag.kitId && partnerClaim.slot === (tag.slot === 'A' ? 'B' : 'A') &&
-      partnerClaim.status === 'waiting', 'Partner claim has changed.');
+      waiting(partnerClaim), 'Partner claim has changed.');
+    // Admin writes bypass rules. Never replace an existing couple even on an ID collision.
+    requireState(!(await tx.get(newPairRef)).data(), 'Shared space already exists.');
     const coupleId = newPairRef.id;
     const members = tag.slot === 'A' ? [uid, kit.ownerB] : [kit.ownerA, uid];
     tx.set(newPairRef, { memberIds: members, inviteId: null, createdAt: timestamp() });
@@ -104,7 +114,7 @@ export async function cancelClaim(db, uid) {
     const kitRef = db.doc(`nfcKits/${claim.kitId}`);
     const kit = (await tx.get(kitRef)).data();
     validateKit(kit);
-    requireState(kit.coupleId === null && claim.status === 'waiting', 'A completed pair cannot be cancelled here.');
+    requireState(kit.coupleId === null && waiting(claim), 'A completed pair cannot be cancelled here.');
     requireState(kit[`owner${claim.slot}`] === uid, 'Claim ownership has changed.');
     tx.update(kitRef, { [`owner${claim.slot}`]: null });
     tx.delete(claimRef);

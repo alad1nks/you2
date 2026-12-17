@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, collection, getDoc, getDocs, setDoc, updateDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, getDoc, getDocs, deleteDoc, setDoc, updateDoc, runTransaction, writeBatch, Timestamp, serverTimestamp } from 'firebase/firestore';
 import { claimTag, cancelClaim } from '../functions/pairing.js';
 
 let env;
@@ -125,7 +125,15 @@ test('cancellation frees only the caller waiting slot and is idempotent', async 
 test('a completed pair cannot be cancelled or stolen', async () => {
   await claim('alice', tokens[0]);
   await claim('bob', tokens[1]);
-  await assert.rejects(cancel('alice'), { code: 'failed-precondition' });
+  for (const uid of ['alice', 'bob']) {
+    const db = client(uid);
+    await assertFails(deleteDoc(doc(db, 'nfcClaims', uid)));
+    await assertFails(deleteDoc(doc(db, 'nfcKits/kit')));
+    await assertFails(updateDoc(doc(db, 'nfcKits/kit'), { coupleId: null, ownerA: null, ownerB: null }));
+    await assertFails(updateDoc(doc(db, 'nfcTags', hash(tokens[0])), { kitId: 'other' }));
+    await assert.rejects(cancel(uid), { code: 'failed-precondition' });
+  }
+  await assert.rejects(claim('eve', tokens[1]), { code: 'already-exists' });
   await assert.rejects(claim('eve', tokens[0]), { code: 'already-exists' });
   assert.equal((await read('nfcClaims/alice')).status, 'paired');
 });
@@ -143,4 +151,61 @@ test('clients cannot read kits/tokens or forge claims; own status is readable', 
   }
   await assertFails(getDoc(doc(client('eve'), 'nfcClaims/alice')));
   await assertFails(updateDoc(doc(alice, 'nfcClaims/alice'), { status: 'paired' }));
+});
+
+test('a live invite and NFC completion compete for the same waiting user', async () => {
+  const code = 'c'.repeat(32);
+  const eve = client('eve');
+  const create = writeBatch(eve);
+  create.set(doc(eve, 'couples/invited'), { memberIds: ['eve'], inviteId: code, createdAt: serverTimestamp() });
+  create.update(doc(eve, 'users/eve'), { coupleId: 'invited' });
+  create.set(doc(eve, 'invites', code), { ownerId: 'eve', coupleId: 'invited', usedBy: null,
+    createdAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + 3600000) });
+  await create.commit();
+  await claim('alice', tokens[0]);
+  const alice = client('alice');
+  const join = writeBatch(alice);
+  join.update(doc(alice, 'couples/invited'), { memberIds: ['eve', 'alice'] });
+  join.update(doc(alice, 'users/alice'), { coupleId: 'invited' });
+  join.update(doc(alice, 'invites', code), { usedBy: 'alice' });
+  const [invite, nfc] = await Promise.allSettled([join.commit(), claim('bob', tokens[1])]);
+  const pair = (await read('users/alice')).coupleId;
+  if (invite.status === 'fulfilled') {
+    assert.equal(nfc.reason.code, 'failed-precondition');
+    assert.equal(pair, 'invited');
+    assert.equal((await read('users/bob')).coupleId, null);
+    await cancel('alice');
+    assert.equal((await read('nfcKits/kit')).ownerA, null);
+    assert.deepEqual((await read('couples/invited')).memberIds, ['eve', 'alice']);
+  } else {
+    assert.equal(invite.reason.code, 'permission-denied');
+    assert.equal(nfc.value.status, 'paired');
+    assert.equal(pair, nfc.value.coupleId);
+    assert.equal((await read('users/bob')).coupleId, pair);
+    assert.equal((await read('invites/' + code)).usedBy, null);
+    assert.deepEqual((await read('couples/invited')).memberIds, ['eve']);
+  }
+});
+
+test('inconsistent reservation cannot be cleared, reused or completed', async () => {
+  await claim('alice', tokens[0]);
+  await admin(db => updateDoc(doc(db, 'nfcClaims/alice'), { coupleId: 'old' }));
+  await assert.rejects(cancel('alice'), { code: 'failed-precondition' });
+  await assert.rejects(claim('alice', tokens[0]), { code: 'failed-precondition' });
+  await assert.rejects(claim('bob', tokens[1]), { code: 'failed-precondition' });
+  assert.equal((await read('nfcClaims/alice')).coupleId, 'old');
+  assert.equal((await read('nfcKits/kit')).ownerA, 'alice');
+});
+
+test('a generated ID collision never overwrites another pair', async () => {
+  await claim('alice', tokens[0]);
+  await admin(async db => {
+    const existing = doc(db, 'couples/existing');
+    await setDoc(existing, { memberIds: ['eve', 'dan'] });
+    const store = adapter(db);
+    store.collection = () => ({ doc: () => existing });
+    await assert.rejects(claimTag(store, 'bob', tokens[1], serverTimestamp), { code: 'failed-precondition' });
+  });
+  assert.deepEqual((await read('couples/existing')).memberIds, ['eve', 'dan']);
+  assert.equal((await read('nfcKits/kit')).coupleId, null);
 });
