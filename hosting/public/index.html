@@ -5,20 +5,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <title>Ваш брелок — you2</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Брелоки для двоих — you2</title>
   <style>
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #fff9f5; color: #332c32; font: 18px/1.6 system-ui, sans-serif; }
-    main { max-width: 440px; padding: 32px 24px; }
-    .brand { color: #b2496c; font-weight: 700; }
-    h1 { font-size: 32px; line-height: 1.2; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #f9faef;
+      color: #44483d;
+      font: 1rem/1.45 system-ui, sans-serif;
+    }
+    main { width: min(100%, 29rem); padding: 24px 18px; text-align: center; }
+    p, h1, h2 { margin: 0; }
+    .brand { color: #4c662b; font: bold 1.8rem/1 Arial, sans-serif; letter-spacing: -.065em; }
+    .tags { display: block; width: 100%; height: clamp(110px, 22svh, 186px); margin: 10px auto; }
+    h1 { font-size: clamp(1.6rem, 7.5vw, 2rem); letter-spacing: -.04em; color: #102000; line-height: 1.15; }
+    .intro { max-width: 22rem; margin: 10px auto 20px; text-wrap: balance; }
+    ol { list-style: none; margin: 0; padding: 0; text-align: left; }
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      padding: 18px;
+      background: #eaf0dc;
+      border-radius: 24px;
+    }
+    li + li { margin-top: 8px; }
+    .number {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: #4c662b;
+      color: white;
+      font-weight: 600;
+    }
+    h2 { margin: .25rem 0 .35rem; font-size: 1.1rem; line-height: 1.3; color: #151e0b; }
+    li p { font-size: .95rem; }
+    .stores { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; font-weight: 600; }
+    .stores span { display: flex; align-items: center; gap: 5px; }
+    .stores svg { width: 20px; height: 20px; fill: #4c662b; }
+    .partner { margin: 18px auto 0; max-width: 21rem; font-size: .9rem; text-wrap: balance; }
+    @media (max-height: 700px), (max-width: 360px) {
+      main { padding: 16px 12px; }
+      .tags { height: 105px; margin: 6px auto; }
+      li { padding: 12px; gap: 9px; }
+      .intro { margin: 8px auto 12px; }
+    }
   </style>
 </head>
 <body>
   <main>
     <p class="brand">you2</p>
-    <h1>Ваш брелок для двоих</h1>
-    <p>Приложение you2 скоро появится в магазинах.</p>
-    <p>После установки приложите телефон к брелку ещё раз и войдите в свой аккаунт. Партнёру нужно сделать то же самое со вторым брелком.</p>
+    <svg class="tags" viewBox="0 0 280 180" aria-hidden="true" fill="none">
+      <defs>
+        <linearGradient id="sage" x2=".65" y2="1">
+          <stop stop-color="#e1f8bc"/><stop offset="1" stop-color="#b1d18a"/>
+        </linearGradient>
+        <linearGradient id="olive" x2=".7" y2="1">
+          <stop stop-color="#74964a"/><stop offset="1" stop-color="#3a5220"/>
+        </linearGradient>
+        <linearGradient id="metal" x2="1" y2=".4">
+          <stop stop-color="#858b78"/><stop offset=".45" stop-color="#dadbd0"/><stop offset="1" stop-color="#787e6d"/>
+        </linearGradient>
+        <g id="ring" stroke="url(#metal)" stroke-width="6">
+          <circle cy="-66" r="23"/>
+          <path d="M0-54V-34" stroke="#afb4a4" stroke-linecap="round"/>
+        </g>
+        <path id="heart" d="M0 18C-6 12-22 1-22-10A12 12 0 0 1 0-17A12 12 0 0 1 22-10C22 1 6 12 0 18Z" stroke-width="4" stroke-linejoin="round"/>
+      </defs>
+      <ellipse cx="140" cy="164" rx="94" ry="6" fill="#e1e4d5"/>
+      <g transform="translate(184 98) rotate(24)">
+        <circle cy="5" r="53" fill="#8ba564"/>
+        <circle r="53" fill="url(#sage)"/>
+        <circle cy="-35" r="6" fill="#586249"/>
+        <use href="#ring"/>
+        <use href="#heart" y="8" stroke="#4c662b"/>
+      </g>
+      <g transform="translate(95 105) rotate(-21)">
+        <circle cy="5" r="55" fill="#30451b"/>
+        <circle r="55" fill="url(#olive)"/>
+        <circle cy="-35" r="6" fill="#233611"/>
+        <use href="#ring"/>
+        <use href="#heart" x="7" y="3" stroke="#cdeda3"/>
+        <use href="#heart" x="-7" y="13" stroke="#f9faef" fill="#526e30"/>
+      </g>
+      <path fill="#91ae61" d="M130 19q1 13 12 14-11 1-12 14-1-13-12-14 11-1 12-14M32 81q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M251 111q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/>
+    </svg>
+    <h1>Брелоки для двоих</h1>
+    <p class="intro">Чтобы создать пару в you2, каждому из вас нужен свой брелок и приложение.</p>
+    <ol role="list">
+      <li>
+        <span class="number" aria-hidden="true">1</span>
+        <div>
+          <h2>Установите you2</h2>
+          <p class="stores">
+            <span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M1 19a11 11 0 0 1 22 0ZM5 4l4 7M19 4l-4 7" stroke="#4c662b" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="7" cy="15" r="1.2" fill="white"/><circle cx="17" cy="15" r="1.2" fill="white"/>
+              </svg>
+              Android
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5.5" y="1.5" width="13" height="21" rx="3" fill="none" stroke="#4c662b" stroke-width="2"/>
+                <rect x="9" y="3" width="6" height="2" rx="1"/>
+              </svg>
+              iOS
+            </span>
+          </p>
+          <p>Ссылок на Google Play и App Store пока нет.</p>
+        </div>
+      </li>
+      <li>
+        <span class="number" aria-hidden="true">2</span>
+        <div>
+          <h2>Сканируйте ещё раз</h2>
+          <p>После установки войдите в you2, снова приложите телефон к брелку и подтвердите свой аккаунт.</p>
+        </div>
+      </li>
+    </ol>
+    <p class="partner">Попросите партнёра повторить эти шаги со вторым брелком.</p>
   </main>
 </body>
 </html>
