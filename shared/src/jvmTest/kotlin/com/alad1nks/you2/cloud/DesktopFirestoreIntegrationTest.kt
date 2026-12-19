@@ -1,9 +1,9 @@
 package com.alad1nks.you2.cloud
 
 import com.alad1nks.you2.auth.AuthClient
-import com.alad1nks.you2.auth.AuthError
 import com.alad1nks.you2.auth.AuthUser
 import com.alad1nks.you2.core.data.repository.WishDocument
+import com.alad1nks.you2.core.model.AuthError
 import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishDraft
 import com.google.gson.Gson

@@ -27,6 +27,8 @@ import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.DemoSpace
 import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishDates
+import com.alad1nks.you2.core.ui.LocalAppLocale
+import com.alad1nks.you2.core.ui.image
 import com.alad1nks.you2.feature.designsystem.components.WishCover
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import com.github.takahirom.roborazzi.RoborazziOptions

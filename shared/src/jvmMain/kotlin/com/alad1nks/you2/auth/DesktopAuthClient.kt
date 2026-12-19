@@ -1,5 +1,6 @@
 package com.alad1nks.you2.auth
 
+import com.alad1nks.you2.core.model.AuthError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

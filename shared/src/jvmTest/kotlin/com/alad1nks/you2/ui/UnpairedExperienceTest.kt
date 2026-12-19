@@ -29,6 +29,8 @@ import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.InMemoryWishesRepository
 import com.alad1nks.you2.core.data.repository.WishesRepository
 import com.alad1nks.you2.core.model.Language
+import com.alad1nks.you2.core.ui.LocalAppLocale
+import com.alad1nks.you2.core.ui.MainTab
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow

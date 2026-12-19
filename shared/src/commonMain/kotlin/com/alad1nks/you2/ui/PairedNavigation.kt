@@ -8,8 +8,8 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.alad1nks.you2.core.model.WishCategory
-
-enum class MainTab { WISHES, MEMORIES, US }
+import com.alad1nks.you2.core.ui.MainTab
+import com.alad1nks.you2.feature.wishes.WishSort
 
 sealed interface PairedRoute {
     data class Details(val wishId: String) : PairedRoute

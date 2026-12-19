@@ -1,8 +1,8 @@
 package com.alad1nks.you2.cloud
 
 import com.alad1nks.you2.auth.AuthClient
-import com.alad1nks.you2.auth.AuthError
 import com.alad1nks.you2.auth.DesktopAuthFailure
+import com.alad1nks.you2.core.model.AuthError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

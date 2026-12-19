@@ -1,5 +1,6 @@
 package com.alad1nks.you2.auth
 
+import com.alad1nks.you2.core.model.AuthError
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser

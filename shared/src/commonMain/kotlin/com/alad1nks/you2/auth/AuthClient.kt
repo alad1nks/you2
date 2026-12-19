@@ -1,19 +1,8 @@
 package com.alad1nks.you2.auth
 
-internal data class AuthUser(val id: String, val email: String)
+import com.alad1nks.you2.core.model.AuthError
 
-internal enum class AuthError {
-    EMAIL,
-    PASSWORD,
-    PASSWORD_MISMATCH,
-    CREDENTIALS,
-    WEAK_PASSWORD,
-    EMAIL_IN_USE,
-    NETWORK,
-    TOO_MANY_REQUESTS,
-    UNKNOWN,
-    GOOGLE,
-}
+internal data class AuthUser(val id: String, val email: String)
 
 internal interface AuthClient {
     val currentUser: AuthUser?

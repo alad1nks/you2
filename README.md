@@ -182,7 +182,9 @@ project. Kotlin source sets use `commonMain` for shared code and `androidMain`, 
 | [iosApp](iosApp/iosApp) | SwiftUI host, Swift Firebase providers, photo picker, Universal Links and NFC |
 | [desktopApp](desktopApp) | JVM window, native credential storage, OAuth resources and installers |
 | [webApp](webApp) | Browser entry point, HTML, CSS and locale bridge |
-| [shared](shared/src) | Compose screens, navigation, view models, auth, cloud and NFC adapters, UI tests |
+| [shared](shared/src) | App entry point, navigation, session state, platform adapters and UI integration tests |
+| [feature](feature) | One Compose Multiplatform library per screen or dialog flow |
+| [core/ui](core/ui) | Adaptive layouts, tab navigation, locale selection, wish presentation and image components |
 | [core/model](core/model) | Users, couples, wishes, completions, dates, images and draft validation |
 | [core/data](core/data) | Repository contracts, document mapping, Android Firestore and uploads, demo fixtures |
 | [core/domain](core/domain) | Theme and language use cases |
@@ -192,6 +194,25 @@ project. Kotlin source sets use `commonMain` for shared code and `androidMain`, 
 | [functions](functions) | NFC claim and cancellation callables and tests |
 | [hosting](hosting) | NFC fallback page, association file generation and verification |
 | [firebase-tests](firebase-tests) | Project Firebase CLI, rules tests and NFC transaction tests |
+
+### Screen modules
+
+The screen split draws on the [Now in Android modularization guide](https://github.com/android/nowinandroid/blob/main/docs/ModularizationLearningJourney.md).
+`:shared` owns navigation and connects the screens through callbacks and Compose content slots.
+Each `:feature:<name>` module owns its UI and local state. Features depend on the core libraries
+and resources they use. They can be built independently of `:shared` and other screens.
+
+| Area | Modules under [feature](feature) |
+| --- | --- |
+| Entry and pairing | `guest`, `auth`, `cloud`, `unpaired`, `nfc` |
+| Main tabs | `wishes`, `memories`, `us` |
+| Forms, details and dialogs | `wish-form`, `wish-details`, `memory-editor`, `image-viewer`, `settings` |
+
+[feature/build.gradle.kts](feature/build.gradle.kts) configures Android, iOS, JVM and browser
+targets and common Compose dependencies. Each screen declares its additional dependencies in its
+own build script. For example, [wish-form](feature/wish-form) contains the form, its saved state
+and state tests. [WishRoutes.kt](shared/src/commonMain/kotlin/com/alad1nks/you2/ui/WishRoutes.kt)
+connects the form to the platform photo picker and connects details to the viewer and memory editor.
 
 ### Following a change through the app
 
@@ -329,7 +350,7 @@ Associated Domains, App Check registration, deployment and physical-device tests
 Run the checks relevant to your changes. [AGENTS.md](AGENTS.md) describes the branch and PR workflow.
 
 ```sh
-./gradlew ktlintCheck :shared:jvmTest
+./gradlew ktlintCheck :feature:jvmTest :shared:jvmTest
 ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
 ./gradlew :desktopApp:test :desktopApp:jar
 ./gradlew :webApp:jsBrowserProductionWebpack
@@ -337,7 +358,8 @@ node --test webApp/src/webTest/app-locale.test.cjs
 ```
 
 - `ktlintCheck` uses [.editorconfig](.editorconfig). `ktlintFormat` applies formatting fixes.
-- `:shared:jvmTest` runs common tests for models, sorting, navigation, document mapping and NFC,
+- `:feature:jvmTest` runs JVM tests for sorting, grouping, form restoration and image zoom.
+- `:shared:jvmTest` runs common tests for models, navigation, document mapping and NFC,
   plus JVM tests for auth, cloud state, image handling and Compose journeys. Run a subset with
   `./gradlew :shared:jvmTest --tests '*NfcPairingTest' --tests '*NfcDialogTest'`.
 - `:shared:testAndroidHostTest` covers locale handling and viewer system bars with Robolectric.

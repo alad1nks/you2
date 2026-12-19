@@ -25,8 +25,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.alad1nks.you2.auth.AuthClient
-import com.alad1nks.you2.auth.AuthError
-import com.alad1nks.you2.auth.AuthMode
 import com.alad1nks.you2.auth.AuthUser
 import com.alad1nks.you2.auth.AuthViewModel
 import com.alad1nks.you2.core.data.repository.CloudPhase
@@ -35,8 +33,13 @@ import com.alad1nks.you2.core.data.repository.CloudWishesRepository
 import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.InMemoryWishesRepository
 import com.alad1nks.you2.core.data.repository.WishesRepository
+import com.alad1nks.you2.core.model.AuthError
+import com.alad1nks.you2.core.model.AuthMode
 import com.alad1nks.you2.core.model.Language
+import com.alad1nks.you2.core.ui.LocalAppLocale
+import com.alad1nks.you2.core.ui.MainTab
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
+import com.alad1nks.you2.feature.guest.GuestScreen
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.Test

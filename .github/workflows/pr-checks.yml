@@ -214,7 +214,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build jvm
-        run: ./gradlew jvmJar :desktopApp:compileJava :desktopApp:test
+        run: ./gradlew jvmJar :feature:jvmTest :desktopApp:compileJava :desktopApp:test
 
   desktop-auth-windows:
     # Exercise the native Windows Credential Manager backend.

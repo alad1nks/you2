@@ -1,7 +1,7 @@
 package com.alad1nks.you2.cloud
 
-import com.alad1nks.you2.auth.AuthError
 import com.alad1nks.you2.auth.DesktopAuthFailure
+import com.alad1nks.you2.core.model.AuthError
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.sun.net.httpserver.HttpServer

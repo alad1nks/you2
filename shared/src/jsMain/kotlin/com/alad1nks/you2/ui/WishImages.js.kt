@@ -24,6 +24,8 @@ import com.alad1nks.you2.cloud.getStorage
 import com.alad1nks.you2.cloud.jpegBytes
 import com.alad1nks.you2.cloud.ref
 import com.alad1nks.you2.core.model.WishImage
+import com.alad1nks.you2.core.ui.WishImageState
+import com.alad1nks.you2.core.ui.image
 import com.alad1nks.you2.resources.generated.Res
 import com.alad1nks.you2.resources.generated.cancel
 import com.alad1nks.you2.resources.generated.image_selection_error
