@@ -1,6 +1,8 @@
 package com.alad1nks.you2.auth
 
 import androidx.lifecycle.ViewModelStore
+import com.alad1nks.you2.core.model.AuthError
+import com.alad1nks.you2.core.model.AuthMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

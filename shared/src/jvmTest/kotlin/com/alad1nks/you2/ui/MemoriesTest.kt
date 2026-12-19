@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Density
 import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.DemoSpace
 import com.alad1nks.you2.core.data.repository.InMemoryWishesRepository
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
@@ -130,7 +131,8 @@ class MemoriesTest {
             val prefix = "src/jvmTest/screenshots/memories_${if (dark) "dark" else "light"}_$width"
             onNodeWithText("Memories").performClick()
             onRoot().captureRoboImage("$prefix.png")
-            val wish = space.memoryGroups().values.first().first()
+            val chronological = space.memories.sortedByDescending { it.completion!!.date }
+            val wish = chronological.first()
             onNodeWithTag("memory-${wish.id}").performClick()
             onNodeWithTag("wish-details").assertIsDisplayed()
             onRoot().captureRoboImage("${prefix}_details.png")
@@ -143,7 +145,7 @@ class MemoriesTest {
             onNodeWithText("Cancel").performClick()
             onNodeWithText("Back to Memories").performClick()
             onNodeWithTag("paired-list").performScrollToNode(hasText("September 2026"))
-            val last = space.memoryGroups().values.last().last()
+            val last = chronological.last()
             onNodeWithTag("paired-list").performScrollToNode(hasText(last.content.title))
             onNodeWithTag("memory-${last.id}").performClick()
             onNodeWithText("Back to Memories").performClick()

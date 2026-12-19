@@ -18,6 +18,8 @@ import com.alad1nks.you2.auth.DesktopAuthClient
 import com.alad1nks.you2.cloud.DesktopStorageApi
 import com.alad1nks.you2.cloud.MAX_IMAGE_BYTES
 import com.alad1nks.you2.core.model.WishImage
+import com.alad1nks.you2.core.ui.WishImageState
+import com.alad1nks.you2.core.ui.image
 import com.alad1nks.you2.resources.generated.Res
 import com.alad1nks.you2.resources.generated.cancel
 import com.alad1nks.you2.resources.generated.image_selection_error

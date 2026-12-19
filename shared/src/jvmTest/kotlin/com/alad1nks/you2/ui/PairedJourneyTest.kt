@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Density
 import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.InMemoryWishesRepository
 import com.alad1nks.you2.core.model.WishDraft
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.feature.designsystem.components.DeleteWishDialog
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import com.alad1nks.you2.resources.generated.Res

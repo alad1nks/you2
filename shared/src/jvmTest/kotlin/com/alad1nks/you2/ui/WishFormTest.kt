@@ -32,6 +32,7 @@ import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishDates
 import com.alad1nks.you2.core.model.WishDraft
 import com.alad1nks.you2.core.model.WishImage
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
