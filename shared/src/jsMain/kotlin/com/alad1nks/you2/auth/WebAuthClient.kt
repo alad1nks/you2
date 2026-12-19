@@ -1,5 +1,6 @@
 package com.alad1nks.you2.auth
 
+import com.alad1nks.you2.core.model.AuthError
 import kotlin.js.Promise
 
 /** Public Firebase web configuration. Credentials and session persistence belong to the SDK. */

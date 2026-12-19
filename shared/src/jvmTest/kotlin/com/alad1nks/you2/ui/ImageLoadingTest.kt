@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
+import com.alad1nks.you2.core.ui.ImageLoadingPlaceholder
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test

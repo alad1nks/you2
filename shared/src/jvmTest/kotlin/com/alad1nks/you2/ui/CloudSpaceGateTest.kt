@@ -13,6 +13,7 @@ import com.alad1nks.you2.core.data.repository.CloudWishesRepository
 import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.InMemoryWishesRepository
 import com.alad1nks.you2.core.data.repository.WishesRepository
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.Test

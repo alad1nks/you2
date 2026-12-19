@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.resources.generated.Res
 import com.alad1nks.you2.resources.generated.wishes
 import org.jetbrains.compose.resources.stringResource

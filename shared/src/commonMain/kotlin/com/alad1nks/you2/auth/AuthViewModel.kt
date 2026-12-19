@@ -1,11 +1,11 @@
 package com.alad1nks.you2.auth
 
 import androidx.lifecycle.ViewModel
+import com.alad1nks.you2.core.model.AuthError
+import com.alad1nks.you2.core.model.AuthMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-internal enum class AuthMode { SIGN_IN, REGISTER, RESET }
 
 internal data class AuthState(
     val user: AuthUser? = null,

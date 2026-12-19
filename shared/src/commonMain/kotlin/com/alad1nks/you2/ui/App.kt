@@ -3,11 +3,8 @@ package com.alad1nks.you2.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -17,36 +14,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.alad1nks.you2.auth.AuthForm
 import com.alad1nks.you2.auth.AuthViewModel
-import com.alad1nks.you2.auth.messageId
 import com.alad1nks.you2.core.data.repository.CloudPhase
 import com.alad1nks.you2.core.model.Language
+import com.alad1nks.you2.core.ui.LocalAppLocale
+import com.alad1nks.you2.core.ui.MainTab
 import com.alad1nks.you2.di.CommonModules
 import com.alad1nks.you2.di.PlatformModules
+import com.alad1nks.you2.feature.auth.AuthErrorDialog
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
+import com.alad1nks.you2.feature.settings.LocalNfcStatus
 import com.alad1nks.you2.nfc.NfcDialog
 import com.alad1nks.you2.nfc.NfcPairing
 import com.alad1nks.you2.nfc.NfcPhase
-import com.alad1nks.you2.resources.generated.Res
-import com.alad1nks.you2.resources.generated.nfc_status
-import com.alad1nks.you2.resources.generated.nfc_title
-import com.alad1nks.you2.resources.generated.pair_close
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinApplication
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.koinConfiguration
-
-private val LocalNfcStatus = staticCompositionLocalOf<(() -> Unit)?> { null }
-
-@Composable
-internal fun NfcSettingsRow() {
-    LocalNfcStatus.current?.let { SettingsRow(Res.string.nfc_title, stringResource(Res.string.nfc_status), it) }
-}
 
 @Composable
 fun App(
@@ -92,15 +79,7 @@ fun App(
                 Surface(Modifier.fillMaxSize()) {
                     if (auth.user != null) {
                         auth.error?.let { error ->
-                            AlertDialog(
-                                onDismissRequest = authViewModel::clearMessage,
-                                text = { Text(stringResource(error.messageId())) },
-                                confirmButton = {
-                                    TextButton(onClick = authViewModel::clearMessage) {
-                                        Text(stringResource(Res.string.pair_close))
-                                    }
-                                },
-                            )
+                            AuthErrorDialog(error, authViewModel::clearMessage)
                         }
                     }
                     key(auth.user?.id) {

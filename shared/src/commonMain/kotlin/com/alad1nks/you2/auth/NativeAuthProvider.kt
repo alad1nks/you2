@@ -1,5 +1,7 @@
 package com.alad1nks.you2.auth
 
+import com.alad1nks.you2.core.model.AuthError
+
 /** Bridge implemented by the Apple host. Calls and callbacks must run on the main thread. */
 interface NativeAuthProvider {
     val currentUser: NativeAuthUser?

@@ -1,5 +1,6 @@
 package com.alad1nks.you2.auth
 
+import com.alad1nks.you2.core.model.AuthError
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import kotlin.test.Test

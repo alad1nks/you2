@@ -1,5 +1,6 @@
 package com.alad1nks.you2.ui
 
+import androidx.compose.runtime.saveable.SaverScope
 import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.DemoSpace
 import com.alad1nks.you2.core.data.repository.InMemoryWishesRepository
@@ -8,6 +9,8 @@ import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishDates
 import com.alad1nks.you2.core.model.WishDraft
 import com.alad1nks.you2.core.model.status
+import com.alad1nks.you2.core.ui.MainTab
+import com.alad1nks.you2.feature.wishes.WishSort
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,25 +21,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PairedFoundationTest {
-    @Test
-    fun wishesAreFilteredAndSortedIndependentlyOfRepositoryOrder() {
-        val space = DemoSpace.create()
-        val shuffled = space.copy(wishes = space.wishes.reversed())
-        assertEquals(space.active, shuffled.visibleWishes(null))
-        WishCategory.entries.forEach { category ->
-            assertEquals(space.active.filter { it.content.category == category }, shuffled.visibleWishes(category))
-        }
-        assertTrue(space.copy(wishes = space.memories).visibleWishes(null).isEmpty())
-        assertTrue(
-            space.copy(wishes = space.active.filterNot { it.content.category == WishCategory.MOVIES })
-                .visibleWishes(WishCategory.MOVIES).isEmpty(),
-        )
-        val repository = InMemoryWishesRepository(DemoDateSource)
-        repository.create(WishDraft("First today", WishCategory.OTHER))
-        val newest = repository.create(WishDraft("Second today", WishCategory.OTHER))
-        assertEquals(newest, repository.space.value.visibleWishes(null).first().id)
-    }
-
     @Test
     fun demoCoversAllStatesAndBothAuthors() {
         val space = DemoSpace.create()
@@ -131,5 +115,20 @@ class PairedFoundationTest {
         navigation.back()
         assertEquals(MainTab.MEMORIES, navigation.tab)
         assertNull(navigation.screen)
+    }
+
+    @Test
+    fun restoresCategoryAndSortWithNavigation() {
+        val navigation =
+            PairedNavigation().apply {
+                category = WishCategory.MOVIES
+                sort = WishSort.SOONEST
+                select(MainTab.MEMORIES)
+            }
+        val saved = with(PairedNavigation.Saver) { SaverScope { true }.save(navigation) }
+        val restored = PairedNavigation.Saver.restore(requireNotNull(saved))!!
+        restored.select(MainTab.WISHES)
+        assertEquals(WishCategory.MOVIES, restored.category)
+        assertEquals(WishSort.SOONEST, restored.sort)
     }
 }

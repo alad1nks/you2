@@ -38,7 +38,11 @@ import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.DemoSpace
 import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishImage
+import com.alad1nks.you2.core.ui.LocalAppLocale
+import com.alad1nks.you2.core.ui.WishImageState
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
+import com.alad1nks.you2.feature.imageviewer.ImageDismissOffset
+import com.alad1nks.you2.feature.imageviewer.ImageZoom
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -191,24 +195,6 @@ class ImageViewerTest {
             onNodeWithTag("image-viewer").performKeyInput { pressKey(Key.Escape) }
             onNodeWithTag("image-viewer").assertDoesNotExist()
         }
-
-    @Test
-    fun zoomBoundsRespectLandscapeAndPortraitImages() {
-        val transform = ImageTransform()
-        transform.viewport = Size(400f, 800f)
-        transform.imageSize = Size(1000f, 500f)
-        transform.change(3f, Offset(10000f, 10000f))
-        assertEquals(Offset(400f, 0f), transform.offset)
-        transform.change(100f)
-        assertEquals(5f, transform.scale)
-        transform.change(.01f)
-        assertEquals(1f, transform.scale)
-        assertEquals(Offset.Zero, transform.offset)
-        transform.imageSize = Size(400f, 800f)
-        transform.change(3f, anchor = Offset(100f, 200f))
-        assertEquals(Offset(-200f, -400f), transform.offset)
-        assertTrue(transform.scale == 3f)
-    }
 
     @Test
     fun coverAttachmentsNavigationAndDismissal() = exerciseDetails(completed = false)

@@ -21,7 +21,10 @@ import androidx.compose.ui.unit.dp
 import com.alad1nks.you2.core.data.repository.DemoDateSource
 import com.alad1nks.you2.core.data.repository.DemoSpace
 import com.alad1nks.you2.core.model.Language
+import com.alad1nks.you2.core.ui.LocalAppLocale
+import com.alad1nks.you2.core.ui.MainTab
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
+import com.alad1nks.you2.feature.guest.GuestScreen
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
 import kotlin.test.assertEquals

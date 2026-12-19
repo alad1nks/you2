@@ -19,9 +19,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
+import com.alad1nks.you2.core.model.AuthError
+import com.alad1nks.you2.core.model.AuthMode
 import com.alad1nks.you2.core.model.Language
+import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
-import com.alad1nks.you2.ui.LocalAppLocale
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
 
