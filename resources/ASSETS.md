@@ -13,8 +13,7 @@ The icons render at 24 dp inside a 44 dp button with localized Show/Hide passwor
 ## Google sign-in
 
 `drawable/google.webp` is a lossless conversion of the 20 × 20 PNG export of Figma layer
-`100:1096`, downloaded October 31, 2026. The [SVG source](design/icons/google.svg) stays
-outside the app bundle.
+`100:1096`, downloaded October 31, 2026.
 The authentication button displays it at 20 × 20 dp without tint, on login and registration.
 It retains Figma's white provider-button background in both app themes.
 
