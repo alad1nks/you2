@@ -5,7 +5,6 @@
     <string name="us">Мы</string>
     <string name="our_wishes">Наши желания</string>
     <string name="our_memories">Наши воспоминания</string>
-    <string name="shared_space">Наше общее пространство</string>
     <string name="subtitle">Маленькие идеи. Больше моментов вместе.</string>
     <string name="couple_label">Вы и %1$s</string>
     <string name="pair_initials">%1$s + %2$s</string>
@@ -29,8 +28,6 @@
     <string name="delete_action">Удалить</string>
     <string name="back">Назад</string>
     <string name="more_options">Другие действия</string>
-    <string name="title_label">Название желания</string>
-    <string name="description_label">Описание</string>
     <string name="save">Сохранить</string>
     <string name="no_date">Без даты</string>
     <string name="upcoming_deadline">До %1$s</string>
@@ -44,10 +41,8 @@
     <string name="completed">Выполнено</string>
     <string name="mark_done">Отметить выполненным</string>
     <string name="details">Маленькие детали</string>
-    <string name="scaffold_notice">Новые функции воспоминаний и настроек скоро появятся.</string>
     <string name="character_count">%1$d / %2$d</string>
     <string name="field_error">Проверьте значение</string>
-    <string name="empty_list">Здесь пока нет желаний.</string>
     <string name="demo_signout">Выход недоступен в этой демоверсии для пары.</string>
     <string name="edit_memory">Изменить воспоминание</string>
     <string name="restore">Вернуть в желания</string>
@@ -179,12 +174,7 @@
     <string name="cloud_connected_note">Изменения синхронизируются с вашим общим пространством.</string>
     <string name="cloud_cache">Показаны сохранённые данные. Ожидаем подключение.</string>
     <string name="cloud_create_invite">Создать новое приглашение</string>
-    <string name="cloud_invite_code">Код приглашения</string>
-    <string name="cloud_invite_hint">Отправьте код партнёру. Он действует один раз в течение 24 часов. Новое приглашение заменяет предыдущее. Экран обновится, когда партнёр присоединится.</string>
-    <string name="cloud_join">Присоединиться к партнёру</string>
     <string name="cloud_loading">Загружаем ваше пространство…</string>
-    <string name="cloud_pair_title">Ваше общее пространство</string>
-    <string name="cloud_pair_hint">Укажите имя, затем пригласите партнёра или введите его код приглашения.</string>
     <string name="cloud_retry">Повторить</string>
     <string name="cloud_saving">Сохраняем изменения…</string>
     <string name="cloud_saving_hint">Ожидаем подтверждение сервера. Без интернета изменения синхронизируются после подключения.</string>

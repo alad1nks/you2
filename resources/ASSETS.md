@@ -12,8 +12,9 @@ The icons render at 24 dp inside a 44 dp button with localized Show/Hide passwor
 
 ## Google sign-in
 
-`drawable/google.png` is the unmodified 20 × 20 PNG export of Figma layer `100:1096`,
-downloaded October 31, 2026. Its SVG source is preserved in `design/icons/google.svg`.
+`drawable/google.webp` is a lossless conversion of the 20 × 20 PNG export of Figma layer
+`100:1096`, downloaded October 31, 2026. The [SVG source](design/icons/google.svg) stays
+outside the app bundle.
 The authentication button displays it at 20 × 20 dp without tint, on login and registration.
 It retains Figma's white provider-button background in both app themes.
 
@@ -42,14 +43,14 @@ rather than a file or remote URL.
 
 ## Guest illustrations
 
-The three original PNG image fills were downloaded from the mobile Guest experience section of the
-same Figma file on October 31, 2026. They are bundled locally with no runtime Figma requests.
+The three PNG image fills came from the mobile Guest experience section of the same Figma file
+on October 31, 2026. The app bundles lossless WebP copies at the original 1891 × 832 resolution.
 
 | Resource | Figma image layer | Display slot |
 | --- | --- | --- |
-| `guest_wishes.png` | `58:983` | Wishes preview, 364 × 160 dp at the reference width, 20 dp corners |
-| `guest_memories.png` | `58:998` | Memories preview, 364 × 160 dp at the reference width, 20 dp corners |
-| `guest_us.png` | `54:1028` | Us welcome, 364 × 160 dp at the reference width, 24 dp corners |
+| `guest_wishes.webp` | `58:983` | Wishes preview, 364 × 160 dp at the reference width, 20 dp corners |
+| `guest_memories.webp` | `58:998` | Memories preview, 364 × 160 dp at the reference width, 20 dp corners |
+| `guest_us.webp` | `54:1028` | Us welcome, 364 × 160 dp at the reference width, 24 dp corners |
 
 `GuestIllustration` uses a responsive width and crops the image to a 160 dp height. Guest UI icons reuse
 the shared Material vectors, including `KeyboardArrowDown`, `PersonAdd`, and `FormatListBulleted`.
@@ -58,13 +59,14 @@ the shared Material vectors, including `KeyboardArrowDown`, `PersonAdd`, and `Fo
 
 The app icon comes from [you2 / App icon, node 110:1990](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2?node-id=110-1990),
 exported on October 31, 2026. The unmodified SVG and opaque 1024 × 1024 PNG master are in
-`design/brand`. Run `python design/brand/generate_icons.py` with Pillow installed to regenerate
-the platform assets. The script preserves the artwork and aspect ratio, resizes with Lanczos,
+[design/brand](design/brand). From the repository root, run
+`python resources/design/brand/generate_icons.py` with a WebP-enabled Pillow installation to
+regenerate the platform assets. The script preserves the artwork and aspect ratio, resizes with Lanczos,
 and applies only platform delivery masks and padding.
 
-Android uses density-specific legacy icons and an adaptive icon with the master centered in
+Android uses lossless WebP for the legacy icons and the adaptive foreground, centered in
 the 72 dp viewport of a 108 dp layer, with a matching green background extending into the bleed.
-iOS uses the opaque 1024 px image in the existing AppIcon asset catalog. Desktop uses a PNG
+iOS uses an opaque 1024 px PNG in the AppIcon asset catalog. Desktop uses a lossless WebP
 window icon plus ICO, ICNS, and PNG native package icons. Web uses SVG/ICO favicons and a
 180 px Apple touch icon. All assets are local; no Figma URLs are requested at runtime.
 
@@ -92,9 +94,6 @@ Compose Multiplatform and Material 3 in `gradle/libs.versions.toml`.
 | Connected status | `Link` |
 | Sign out | `Logout` (AutoMirrored) |
 
-Original SVG exports under `design/icons` are design references. Runtime UI icons are Material vectors;
-launcher icons are maintained separately in the platform applications.
-
 ## Fonts and copy
 
 Roboto Regular, Medium, and Bold are bundled in `src/commonMain/composeResources/font`.
@@ -102,7 +101,7 @@ They were sourced from `googlefonts/roboto-2` (`src/hinted`); their Apache 2.0 l
 [Roboto-LICENSE.txt](Roboto-LICENSE.txt). `AppTheme` applies them through the typography in
 `core/designsystem`.
 
-English interface strings live in `src/commonMain/composeResources/values/strings.xml`.
+English interface strings live in `src/commonMain/composeResources/values/`.
 Russian and Kazakh translations live in `values-ru` and `values-kk`. The Us language picker also offers
 the system locale. Keep all three string sets updated together. Seeded wish titles, descriptions, and
 memories represent user-authored content and remain English when the UI language changes.
@@ -114,20 +113,24 @@ and visually review the PNG differences before creating a PR. CI uses Ubuntu 24.
 
 ## Image loading indicators
 
-`image_loading_dots.png` and `image_loading_spinner.png` are transparent 4x rasterizations
-of the unmodified SVG exports in `design/icons/`. They come from the you2 Figma
-file `4NzqzLDkOMaaGQGKYhEeuT`, nodes `172:3149` and `171:3101`, respectively.
-The app displays them at 23 x 5 dp and 32 x 32 dp. Dots follow the secondary
-theme color; the viewer rotates the original light spinner on its dark stage.
+`image_loading_dots.webp` and `image_loading_spinner.webp` are lossless 4× rasterizations
+of the [dots](design/icons/image_loading_dots.svg) and [spinner](design/icons/image_loading_spinner.svg)
+from the you2 Figma file `4NzqzLDkOMaaGQGKYhEeuT`, nodes `172:3149` and `171:3101`.
+The app displays them at 23 × 5 dp and 32 × 32 dp. Dots follow the secondary
+theme color. The viewer rotates the original light spinner on its dark stage.
 
-To regenerate with `resvg-py` installed:
+Run this from the repository root with `resvg-py` and Pillow installed.
 
 ```python
+from io import BytesIO
 from pathlib import Path
+
+from PIL import Image
 import resvg_py
 
 for name in ["image_loading_dots", "image_loading_spinner"]:
-    Path(f"resources/src/commonMain/composeResources/drawable/{name}.png").write_bytes(
-        resvg_py.svg_to_bytes(svg_path=f"design/icons/{name}.svg", zoom=4)
-    )
+    svg = f"resources/design/icons/{name}.svg"
+    target = Path(f"resources/src/commonMain/composeResources/drawable/{name}.webp")
+    with Image.open(BytesIO(resvg_py.svg_to_bytes(svg_path=svg, zoom=4))) as image:
+        image.save(target, lossless=True, method=6, exact=True)
 ```

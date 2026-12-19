@@ -247,7 +247,7 @@ Web uses `dark_theme` and `language` in the current origin's `localStorage`.
 ### Design and resources
 
 Use the [you2 Figma design](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2-%E2%80%94-Our-wishes),
-[asset guide](resources/ASSETS.md) and [SVG references](design/icons) for visual work. Reuse
+[asset guide](resources/ASSETS.md) and [design sources](resources/design) for visual work. Reuse
 `AppTheme` and `AppIcons`. Update the relevant XML file in `values`, `values-ru` and `values-kk`
 under [composeResources](resources/src/commonMain/composeResources) together.
 

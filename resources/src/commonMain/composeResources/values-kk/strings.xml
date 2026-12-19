@@ -5,7 +5,6 @@
     <string name="us">Біз</string>
     <string name="our_wishes">Біздің тілектер</string>
     <string name="our_memories">Біздің естеліктер</string>
-    <string name="shared_space">Біздің ортақ кеңістік</string>
     <string name="subtitle">Шағын идеялар. Бірге өткізетін сәттер көп болсын.</string>
     <string name="couple_label">Сіз және %1$s</string>
     <string name="pair_initials">%1$s + %2$s</string>
@@ -29,8 +28,6 @@
     <string name="delete_action">Жою</string>
     <string name="back">Артқа</string>
     <string name="more_options">Басқа әрекеттер</string>
-    <string name="title_label">Тілек атауы</string>
-    <string name="description_label">Сипаттама</string>
     <string name="save">Сақтау</string>
     <string name="no_date">Күні белгісіз</string>
     <string name="upcoming_deadline">%1$s дейін</string>
@@ -44,10 +41,8 @@
     <string name="completed">Орындалды</string>
     <string name="mark_done">Орындалды деп белгілеу</string>
     <string name="details">Шағын мәліметтер</string>
-    <string name="scaffold_notice">Естеліктер мен баптаулардың жаңа мүмкіндіктері жақында қосылады.</string>
     <string name="character_count">%1$d / %2$d</string>
     <string name="field_error">Мәнді тексеріңіз</string>
-    <string name="empty_list">Мұнда әлі тілектер жоқ.</string>
     <string name="demo_signout">Жұпқа арналған осы демода шығу мүмкін емес.</string>
     <string name="edit_memory">Естелікті өңдеу</string>
     <string name="restore">Тілектерге қайтару</string>
@@ -179,12 +174,7 @@
     <string name="cloud_connected_note">Өзгерістер ортақ кеңістігіңізбен синхрондалады.</string>
     <string name="cloud_cache">Сақталған деректер көрсетілуде. Байланыс күтілуде.</string>
     <string name="cloud_create_invite">Жаңа шақыру жасау</string>
-    <string name="cloud_invite_code">Шақыру коды</string>
-    <string name="cloud_invite_hint">Кодты серігіңізге жіберіңіз. Ол 24 сағат ішінде бір рет жарамды. Жаңа шақыру алдыңғысын ауыстырады. Серігіңіз қосылғанда экран жаңарады.</string>
-    <string name="cloud_join">Серігіңізге қосылу</string>
     <string name="cloud_loading">Кеңістігіңіз жүктелуде…</string>
-    <string name="cloud_pair_title">Ортақ кеңістігіңіз</string>
-    <string name="cloud_pair_hint">Атыңызды енгізіп, серігіңізді шақырыңыз немесе оның шақыру кодын енгізіңіз.</string>
     <string name="cloud_retry">Қайталау</string>
     <string name="cloud_saving">Өзгерістер сақталуда…</string>
     <string name="cloud_saving_hint">Сервердің растауы күтілуде. Интернет болмаса, өзгерістер байланыс қалпына келгенде синхрондалады.</string>
