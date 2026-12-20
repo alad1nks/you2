@@ -114,20 +114,11 @@ and visually review the PNG differences before creating a PR. CI uses Ubuntu 24.
 
 ## Image loading indicators
 
-`image_loading_dots.png` and `image_loading_spinner.png` are transparent 4x rasterizations
-of the unmodified SVG exports in `design/icons/`. They come from the you2 Figma
-file `4NzqzLDkOMaaGQGKYhEeuT`, nodes `172:3149` and `171:3101`, respectively.
-The app displays them at 23 x 5 dp and 32 x 32 dp. Dots follow the secondary
-theme color; the viewer rotates the original light spinner on its dark stage.
+[`WishImages.kt`](../core/ui/src/commonMain/kotlin/com/alad1nks/you2/core/ui/WishImages.kt)
+draws both indicators directly on a Compose Canvas. The three dots use the secondary
+theme color and pulse within 23 × 5 dp. The viewer rotates a light 32 × 32 dp ring
+with a slightly offset semicircle.
 
-To regenerate with `resvg-py` installed:
-
-```python
-from pathlib import Path
-import resvg_py
-
-for name in ["image_loading_dots", "image_loading_spinner"]:
-    Path(f"resources/src/commonMain/composeResources/drawable/{name}.png").write_bytes(
-        resvg_py.svg_to_bytes(svg_path=f"design/icons/{name}.svg", zoom=4)
-    )
-```
+The original [dots](../design/icons/image_loading_dots.svg) and
+[spinner](../design/icons/image_loading_spinner.svg) remain as design references
+from the you2 Figma file `4NzqzLDkOMaaGQGKYhEeuT`, nodes `172:3149` and `171:3101`.
