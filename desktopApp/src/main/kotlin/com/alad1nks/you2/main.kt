@@ -16,7 +16,7 @@ fun main() =
             state = rememberWindowState(width = 1280.dp, height = 900.dp),
             onCloseRequest = ::exitApplication,
             title = "you2",
-            icon = painterResource("app-icon.png"),
+            icon = painterResource("app-icon.webp"),
         ) {
             DesktopApp(sessionStore)
         }

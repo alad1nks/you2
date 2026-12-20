@@ -5,7 +5,6 @@
     <string name="us">Us</string>
     <string name="our_wishes">Our wishes</string>
     <string name="our_memories">Our memories</string>
-    <string name="shared_space">Our shared space</string>
     <string name="subtitle">Little ideas. More moments together.</string>
     <string name="couple_label">You &amp; %1$s</string>
     <string name="pair_initials">%1$s + %2$s</string>
@@ -29,8 +28,6 @@
     <string name="delete_action">Delete</string>
     <string name="back">Back</string>
     <string name="more_options">More options</string>
-    <string name="title_label">Wish title</string>
-    <string name="description_label">Description</string>
     <string name="save">Save</string>
     <string name="no_date">No date</string>
     <string name="upcoming_deadline">Due %1$s</string>
@@ -44,10 +41,8 @@
     <string name="completed">Completed</string>
     <string name="mark_done">Mark as done</string>
     <string name="details">The little details</string>
-    <string name="scaffold_notice">More memories and settings features are coming soon.</string>
     <string name="character_count">%1$d / %2$d</string>
     <string name="field_error">Check this value</string>
-    <string name="empty_list">No wishes here yet.</string>
     <string name="demo_signout">Sign out is unavailable in this paired demo.</string>
     <string name="edit_memory">Edit memory</string>
     <string name="restore">Move back to Wishes</string>
@@ -161,12 +156,7 @@
     <string name="cloud_connected_note">Changes sync with your shared space.</string>
     <string name="cloud_cache">Showing cached data. Waiting for a connection.</string>
     <string name="cloud_create_invite">Create a new invitation</string>
-    <string name="cloud_invite_code">Invitation code</string>
-    <string name="cloud_invite_hint">Send this code to your partner. It works once, for 24 hours. A new invitation replaces the previous one. This screen will update when your partner joins.</string>
-    <string name="cloud_join">Join your partner</string>
     <string name="cloud_loading">Loading your space…</string>
-    <string name="cloud_pair_title">Your shared space</string>
-    <string name="cloud_pair_hint">Enter your name, then invite your partner or enter their invitation code.</string>
     <string name="cloud_retry">Retry</string>
     <string name="cloud_saving">Saving changes…</string>
     <string name="cloud_saving_hint">Waiting for server confirmation. If you are offline, changes will sync when the connection returns.</string>

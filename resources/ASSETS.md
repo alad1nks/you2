@@ -12,8 +12,8 @@ The icons render at 24 dp inside a 44 dp button with localized Show/Hide passwor
 
 ## Google sign-in
 
-`drawable/google.png` is the unmodified 20 × 20 PNG export of Figma layer `100:1096`,
-downloaded October 31, 2026. Its SVG source is preserved in `design/icons/google.svg`.
+`drawable/google.webp` is a lossless conversion of the 20 × 20 PNG export of Figma layer
+`100:1096`, downloaded October 31, 2026.
 The authentication button displays it at 20 × 20 dp without tint, on login and registration.
 It retains Figma's white provider-button background in both app themes.
 
@@ -42,14 +42,14 @@ rather than a file or remote URL.
 
 ## Guest illustrations
 
-The three original PNG image fills were downloaded from the mobile Guest experience section of the
-same Figma file on October 31, 2026. They are bundled locally with no runtime Figma requests.
+The three PNG image fills came from the mobile Guest experience section of the same Figma file
+on October 31, 2026. The app bundles lossless WebP copies at the original 1891 × 832 resolution.
 
 | Resource | Figma image layer | Display slot |
 | --- | --- | --- |
-| `guest_wishes.png` | `58:983` | Wishes preview, 364 × 160 dp at the reference width, 20 dp corners |
-| `guest_memories.png` | `58:998` | Memories preview, 364 × 160 dp at the reference width, 20 dp corners |
-| `guest_us.png` | `54:1028` | Us welcome, 364 × 160 dp at the reference width, 24 dp corners |
+| `guest_wishes.webp` | `58:983` | Wishes preview, 364 × 160 dp at the reference width, 20 dp corners |
+| `guest_memories.webp` | `58:998` | Memories preview, 364 × 160 dp at the reference width, 20 dp corners |
+| `guest_us.webp` | `54:1028` | Us welcome, 364 × 160 dp at the reference width, 24 dp corners |
 
 `GuestIllustration` uses a responsive width and crops the image to a 160 dp height. Guest UI icons reuse
 the shared Material vectors, including `KeyboardArrowDown`, `PersonAdd`, and `FormatListBulleted`.
@@ -58,13 +58,14 @@ the shared Material vectors, including `KeyboardArrowDown`, `PersonAdd`, and `Fo
 
 The app icon comes from [you2 / App icon, node 110:1990](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2?node-id=110-1990),
 exported on October 31, 2026. The unmodified SVG and opaque 1024 × 1024 PNG master are in
-`design/brand`. Run `python design/brand/generate_icons.py` with Pillow installed to regenerate
-the platform assets. The script preserves the artwork and aspect ratio, resizes with Lanczos,
+[design/brand](design/brand). From the repository root, run
+`python resources/design/brand/generate_icons.py` with a WebP-enabled Pillow installation to
+regenerate the platform assets. The script preserves the artwork and aspect ratio, resizes with Lanczos,
 and applies only platform delivery masks and padding.
 
-Android uses density-specific legacy icons and an adaptive icon with the master centered in
+Android uses lossless WebP for the legacy icons and the adaptive foreground, centered in
 the 72 dp viewport of a 108 dp layer, with a matching green background extending into the bleed.
-iOS uses the opaque 1024 px image in the existing AppIcon asset catalog. Desktop uses a PNG
+iOS uses an opaque 1024 px PNG in the AppIcon asset catalog. Desktop uses a lossless WebP
 window icon plus ICO, ICNS, and PNG native package icons. Web uses SVG/ICO favicons and a
 180 px Apple touch icon. All assets are local; no Figma URLs are requested at runtime.
 
@@ -92,9 +93,6 @@ Compose Multiplatform and Material 3 in `gradle/libs.versions.toml`.
 | Connected status | `Link` |
 | Sign out | `Logout` (AutoMirrored) |
 
-Original SVG exports under `design/icons` are design references. Runtime UI icons are Material vectors;
-launcher icons are maintained separately in the platform applications.
-
 ## Fonts and copy
 
 Roboto Regular, Medium, and Bold are bundled in `src/commonMain/composeResources/font`.
@@ -102,7 +100,7 @@ They were sourced from `googlefonts/roboto-2` (`src/hinted`); their Apache 2.0 l
 [Roboto-LICENSE.txt](Roboto-LICENSE.txt). `AppTheme` applies them through the typography in
 `core/designsystem`.
 
-English interface strings live in `src/commonMain/composeResources/values/strings.xml`.
+English interface strings live in `src/commonMain/composeResources/values/`.
 Russian and Kazakh translations live in `values-ru` and `values-kk`. The Us language picker also offers
 the system locale. Keep all three string sets updated together. Seeded wish titles, descriptions, and
 memories represent user-authored content and remain English when the UI language changes.
@@ -119,6 +117,5 @@ draws both indicators directly on a Compose Canvas. The three dots use the secon
 theme color and pulse within 23 × 5 dp. The viewer rotates a light 32 × 32 dp ring
 with a slightly offset semicircle.
 
-The original [dots](../design/icons/image_loading_dots.svg) and
-[spinner](../design/icons/image_loading_spinner.svg) remain as design references
-from the you2 Figma file `4NzqzLDkOMaaGQGKYhEeuT`, nodes `172:3149` and `171:3101`.
+See the original [dots](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2?node-id=172-3149)
+and [spinner](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2?node-id=171-3101) in Figma.
