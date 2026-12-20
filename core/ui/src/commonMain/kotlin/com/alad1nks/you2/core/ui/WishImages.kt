@@ -22,7 +22,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -38,10 +41,7 @@ import com.alad1nks.you2.feature.designsystem.theme.AppShapes
 import com.alad1nks.you2.feature.designsystem.theme.backgroundLight
 import com.alad1nks.you2.feature.designsystem.theme.onBackgroundLight
 import com.alad1nks.you2.resources.generated.Res
-import com.alad1nks.you2.resources.generated.image_loading_dots
-import com.alad1nks.you2.resources.generated.image_loading_spinner
 import com.alad1nks.you2.resources.generated.loading_image
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 data class WishImageState(val painter: Painter, val isLoading: Boolean = false)
@@ -97,13 +97,24 @@ fun ImageLoadingPlaceholder(
                     infiniteRepeatable(tween(1000, easing = LinearEasing)),
                     label = "Spinner rotation",
                 )
-                Image(
-                    painterResource(Res.drawable.image_loading_spinner),
-                    null,
-                    Modifier.size(32.dp).graphicsLayer { rotationZ = rotation },
-                )
+                Canvas(Modifier.size(32.dp).graphicsLayer { rotationZ = rotation }) {
+                    val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                    drawCircle(foreground, radius = center.x - stroke.width / 2, style = stroke)
+                    // The Figma arc sits half a dp outside the ring and clips at the canvas edge.
+                    val inset = 1.dp.toPx()
+                    clipRect {
+                        drawArc(
+                            color = foreground,
+                            startAngle = -90f,
+                            sweepAngle = 180f,
+                            useCenter = false,
+                            topLeft = Offset(inset, inset),
+                            size = Size(size.width - 2 * inset, size.height - 2 * inset),
+                            style = stroke,
+                        )
+                    }
+                }
             } else {
-                val dots = painterResource(Res.drawable.image_loading_dots)
                 val pulse = rememberInfiniteTransition(label = "Loading dots")
                 val opacities =
                     List(3) { index ->
@@ -122,14 +133,14 @@ fun ImageLoadingPlaceholder(
                         )
                     }
                 Canvas(Modifier.size(23.dp, 5.dp)) {
-                    // Animate each dot while retaining the original Figma artwork.
+                    val radius = size.height / 2
                     opacities.forEachIndexed { index, opacity ->
-                        val left = index * 9.dp.toPx()
-                        clipRect(left = left, right = left + 5.dp.toPx()) {
-                            with(dots) {
-                                draw(size, alpha = opacity.value, colorFilter = ColorFilter.tint(foreground))
-                            }
-                        }
+                        drawCircle(
+                            color = foreground,
+                            radius = radius,
+                            center = Offset(radius + index * 9.dp.toPx(), center.y),
+                            alpha = opacity.value,
+                        )
                     }
                 }
             }

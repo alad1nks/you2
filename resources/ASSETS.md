@@ -112,24 +112,10 @@ and visually review the PNG differences before creating a PR. CI uses Ubuntu 24.
 
 ## Image loading indicators
 
-`image_loading_dots.webp` and `image_loading_spinner.webp` are lossless 4× rasterizations
-of the [dots](design/icons/image_loading_dots.svg) and [spinner](design/icons/image_loading_spinner.svg)
-from the you2 Figma file `4NzqzLDkOMaaGQGKYhEeuT`, nodes `172:3149` and `171:3101`.
-The app displays them at 23 × 5 dp and 32 × 32 dp. Dots follow the secondary
-theme color. The viewer rotates the original light spinner on its dark stage.
+[`WishImages.kt`](../core/ui/src/commonMain/kotlin/com/alad1nks/you2/core/ui/WishImages.kt)
+draws both indicators directly on a Compose Canvas. The three dots use the secondary
+theme color and pulse within 23 × 5 dp. The viewer rotates a light 32 × 32 dp ring
+with a slightly offset semicircle.
 
-Run this from the repository root with `resvg-py` and Pillow installed.
-
-```python
-from io import BytesIO
-from pathlib import Path
-
-from PIL import Image
-import resvg_py
-
-for name in ["image_loading_dots", "image_loading_spinner"]:
-    svg = f"resources/design/icons/{name}.svg"
-    target = Path(f"resources/src/commonMain/composeResources/drawable/{name}.webp")
-    with Image.open(BytesIO(resvg_py.svg_to_bytes(svg_path=svg, zoom=4))) as image:
-        image.save(target, lossless=True, method=6, exact=True)
-```
+See the original [dots](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2?node-id=172-3149)
+and [spinner](https://www.figma.com/design/4NzqzLDkOMaaGQGKYhEeuT/you2?node-id=171-3101) in Figma.
