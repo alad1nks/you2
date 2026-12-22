@@ -1,6 +1,6 @@
 # NFC pairing functions
 
-Android/iOS handlers and a Hosting fallback page are included. Nothing is deployed
+Android/iOS handlers, Web, Desktop and a Hosting fallback page are included. Nothing is deployed
 by building the app. A physical NFC test still needs the Functions/rules/Hosting
 release and App Check setup described below. Store installation and deferred links
 are outside this test flow.
@@ -46,6 +46,8 @@ Both functions require App Check, use `us-central1`, and allow up to two instanc
 claiming under a different account after sign-out/sign-in. It grants no permissions.
 The first user waits; the second distinct user creates the existing app's couple
 schema (`memberIds`, `inviteId: null`, `createdAt`) and updates both user profiles.
+Completion fills a still-blank profile name with `you2` so every host can load the pair.
+Existing names are preserved and either user can rename themselves later.
 Clients can listen to their own claim and existing profile for completion.
 
 `cancelNfcClaim({ expectedUserId })` releases only the caller's waiting slot. It is idempotent and
@@ -155,6 +157,35 @@ App Check and supply the actual **application identifier prefix** (usually the T
 ID) with `node hosting/prepare.mjs ANDROID_SHA256 PREFIX.com.alad1nks.you2`. Then
 publish the AASA file and install a signed build. An unsigned simulator build tests
 compilation only; it cannot validate an NFC tap or production attestation.
+
+With the Android association already prepared, run
+`node hosting/prepare.mjs --ios PREFIX.com.alad1nks.you2` to update just the AASA file.
+You can also pass the full application identifier in `YOU2_APPLE_APP_ID`. The association
+must match the signed app and cover `/nfc/*`. Until it is published, sign in and use
+**I have a keyring link** on the unpaired screen. Pasting still requires App Check.
+
+## Web and Desktop
+
+1. Register the Firebase Web app with [App Check and reCAPTCHA Enterprise](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider).
+   Allow `you2-ae09a.web.app` for the site key and Firebase Authentication. Set
+   `YOU2_RECAPTCHA_SITE_KEY` to the **public site key** before the Gradle build.
+   Keep secret keys and debug tokens out of the bundle. The ordinary Web build can run
+   without the key, but the protected pairing callables require successful attestation.
+2. Prepare both mobile associations above. Run `./gradlew :webApp:stagePairingWeb` and
+   `node hosting/verify.mjs --pairing`. This copies the production distribution without
+   source maps into the ignored `hosting/public/app/` directory. Restage before each
+   Hosting release, including releases from a clean checkout. Deploy Hosting and the
+   updated NFC functions only as part of an authorized release.
+3. Test the fallback **Продолжить в браузере** on a valid keyring URL. It is shown only
+   when the Web bundle is present. The page passes the token in a same-origin fragment.
+   Web removes it from history before Firebase starts. An unconfirmed link lives in
+   memory until the tab reloads. Reopen or paste it again after a reload.
+4. On Desktop, paste a link, open the browser and sign in with the same account. A
+   one-use loopback redirect keeps the link out of process arguments. The browser checks
+   the expected UID and asks for confirmation. A different account must be rejected.
+   No Firebase credentials are passed between apps. Desktop polls the account's own
+   Firestore claim and profile every 15 seconds. Open the waiting status in the browser
+   to cancel explicitly. Closing either window does not cancel the reservation.
 
 ## UI and release checks
 

@@ -20,9 +20,9 @@ data class NfcPending(val token: String, val userId: String?)
 
 enum class NfcClaimStatus { NONE, WAITING, PAIRED }
 
-enum class NfcFailure { INVALID_TAG, CLAIMED, CONFLICT, NETWORK, ACCESS, UNKNOWN }
+enum class NfcFailure { INVALID_TAG, CLAIMED, CONFLICT, NETWORK, ACCESS, ACCOUNT, CONFIGURATION, UNKNOWN }
 
-enum class NfcPhase { IDLE, SIGN_IN, PREPARING, CONFIRM, CLAIMING, WAITING, PAIRED, ERROR, CANCELLING }
+enum class NfcPhase { IDLE, SIGN_IN, PREPARING, CONFIRM, CLAIMING, WAITING, PAIRED, ERROR, CANCELLING, BROWSER }
 
 data class NfcState(
     val phase: NfcPhase = NfcPhase.IDLE,
@@ -31,18 +31,40 @@ data class NfcState(
     val observing: Boolean = false,
 ) {
     val permanentFailure: Boolean
-        get() = !observing && failure in listOf(NfcFailure.INVALID_TAG, NfcFailure.CLAIMED, NfcFailure.CONFLICT)
+        get() =
+            !observing && failure in
+                listOf(
+                    NfcFailure.INVALID_TAG,
+                    NfcFailure.CLAIMED,
+                    NfcFailure.CONFLICT,
+                    NfcFailure.ACCOUNT,
+                    NfcFailure.CONFIGURATION,
+                )
 }
 
 object NfcLinks {
     private val link = Regex("https://you2-ae09a\\.web\\.app/nfc/([A-Za-z0-9_-]{43})")
 
     fun token(url: String): String? = link.matchEntire(url)?.groupValues?.get(1)
+
+    internal val desktop = Regex("#desktop/([A-Za-z0-9_-]{1,128})/([A-Za-z0-9_-]{43}|status)")
+}
+
+/** Desktop observes its own claim locally. Mutations require an attested browser session. */
+internal interface NfcBrowser {
+    fun open(userId: String, token: String?, complete: (Boolean) -> Unit)
+
+    fun observe(userId: String, onChange: (NfcClaimStatus?, NfcFailure?) -> Unit): () -> Unit
 }
 
 /** Keeps a claim across login/relaunch, but never silently transfers it to another account. */
-class NfcPairing(private val client: NfcClient) {
-    private var pending = client.loadPending()
+class NfcPairing private constructor(private val client: NfcClient?, private val browser: NfcBrowser?) {
+    constructor(client: NfcClient) : this(client, null)
+    internal constructor(browser: NfcBrowser) : this(null, browser)
+
+    private var pending = client?.loadPending()
+    private var desktopAccount: String? = null
+    internal val usesBrowser get() = browser != null
     private val mutableState = MutableStateFlow(NfcState())
     val state = mutableState.asStateFlow()
     private var userId: String? = null
@@ -57,6 +79,20 @@ class NfcPairing(private val client: NfcClient) {
     private var retryCancellation = false
     private var waitingSeenDuringClaim = false
 
+    internal fun belongsTo(uid: String?) = sessionKnown && userId == uid
+
+    internal fun receiveFragment(fragment: String): Boolean {
+        if (fragment.startsWith("#nfc/")) {
+            return receiveUrl("https://you2-ae09a.web.app/${fragment.drop(1)}")
+        }
+        val (uid, value) = NfcLinks.desktop.matchEntire(fragment)?.destructured ?: return false
+        if (closed || sessionKnown) return false
+        clearPending()
+        desktopAccount = uid
+        if (value != "status") pending = NfcPending(value, uid)
+        return true
+    }
+
     fun receiveUrl(url: String): Boolean {
         val token = NfcLinks.token(url) ?: return false
         if (closed) return false
@@ -66,7 +102,8 @@ class NfcPairing(private val client: NfcClient) {
             return true
         }
         pending = NfcPending(token, userId)
-        client.savePending(pending)
+        desktopAccount = null
+        client?.savePending(pending)
         mutableState.value = NfcState()
         prepare()
         return true
@@ -78,18 +115,31 @@ class NfcPairing(private val client: NfcClient) {
         if (!sessionKnown || this.userId != userId) {
             generation++
             stopListening()
+            val expected = desktopAccount
+            if (userId == null && expected != null) {
+                this.userId = null
+                sessionKnown = true
+                mutableState.value = NfcState(NfcPhase.SIGN_IN, visible = true)
+                return
+            }
+            desktopAccount = null
             val boundUser = pending?.userId
             if (boundUser != null && boundUser != userId) clearPending()
             this.userId = userId
             sessionKnown = true
             retryCancellation = false
             remoteStatus = null
-            mutableState.value = NfcState()
+            mutableState.value =
+                if (expected != null && expected != userId) {
+                    NfcState(NfcPhase.ERROR, NfcFailure.ACCOUNT, visible = true)
+                } else {
+                    NfcState()
+                }
             if (userId != null) {
                 // Bind immediately, even if the cloud profile is offline or still loading.
                 pending?.let {
                     pending = it.copy(userId = userId)
-                    client.savePending(pending)
+                    client?.savePending(pending)
                 }
                 listen(userId)
             }
@@ -120,8 +170,9 @@ class NfcPairing(private val client: NfcClient) {
         stopListening()
         listenerFailure = null
         val ticket = listenerId
+        val observe = client?.let { it::observe } ?: requireNotNull(browser)::observe
         unsubscribe =
-            client.observe(uid) { status, failure ->
+            observe(uid) { status, failure ->
                 if (ticket != listenerId || closed) return@observe
                 val current = state.value
                 if (failure != null) {
@@ -133,12 +184,14 @@ class NfcPairing(private val client: NfcClient) {
                 remoteStatus = status
                 when (status) {
                     NfcClaimStatus.PAIRED -> {
-                        if (current.observing) paired()
+                        if (current.observing || current.phase == NfcPhase.BROWSER) paired()
                     }
 
                     NfcClaimStatus.WAITING -> {
                         if (current.phase == NfcPhase.CLAIMING) waitingSeenDuringClaim = true
-                        if (current.phase == NfcPhase.IDLE || (current.observing && !retryCancellation)) {
+                        if (current.phase in listOf(NfcPhase.IDLE, NfcPhase.BROWSER) ||
+                            (current.observing && !retryCancellation)
+                        ) {
                             waiting(current.phase == NfcPhase.IDLE || current.visible)
                         }
                     }
@@ -174,6 +227,10 @@ class NfcPairing(private val client: NfcClient) {
         if (state.value.phase != NfcPhase.CONFIRM || !ready || closed) return
         val uid = userId ?: return
         val value = pending?.takeIf { it.userId == uid } ?: return
+        if (client == null) {
+            openBrowser(uid, value.token)
+            return
+        }
         val ticket = generation
         waitingSeenDuringClaim = false
         mutableState.value = NfcState(NfcPhase.CLAIMING, visible = true)
@@ -202,6 +259,22 @@ class NfcPairing(private val client: NfcClient) {
                 else -> {
                     mutableState.value = NfcState(NfcPhase.ERROR, NfcFailure.UNKNOWN, true)
                 }
+            }
+        }
+    }
+
+    private fun openBrowser(uid: String, token: String?) {
+        val ticket = generation
+        val previous = state.value
+        mutableState.value = NfcState(NfcPhase.BROWSER, visible = true, observing = previous.observing)
+        if (listenerFailure != null) listen(uid)
+        requireNotNull(browser).open(uid, token) { launched ->
+            if (closed || ticket != generation || state.value.phase != NfcPhase.BROWSER) return@open
+            if (!launched) {
+                mutableState.value = NfcState(NfcPhase.ERROR, NfcFailure.UNKNOWN, true, previous.observing)
+            } else {
+                clearPending()
+                if (previous.observing) mutableState.value = previous.copy(visible = false)
             }
         }
     }
@@ -249,6 +322,10 @@ class NfcPairing(private val client: NfcClient) {
     fun cancel() {
         val uid = userId ?: return
         if (!state.value.observing || state.value.phase !in listOf(NfcPhase.WAITING, NfcPhase.ERROR) || closed) return
+        if (client == null) {
+            openBrowser(uid, null)
+            return
+        }
         val ticket = generation
         retryCancellation = true
         mutableState.value = NfcState(NfcPhase.CANCELLING, visible = true, observing = true)
@@ -273,6 +350,7 @@ class NfcPairing(private val client: NfcClient) {
 
     private fun reset() {
         generation++
+        desktopAccount = null
         retryCancellation = false
         clearPending()
         mutableState.value = NfcState()
@@ -281,7 +359,7 @@ class NfcPairing(private val client: NfcClient) {
     private fun clearPending() {
         if (pending == null) return
         pending = null
-        client.savePending(null)
+        client?.savePending(null)
     }
 
     fun close() {

@@ -1,4 +1,12 @@
 <resources>
+    <string name="nfc_configuration">Keyring pairing is unavailable in this Web build. Open your link in the mobile app.</string>
+    <string name="nfc_link">I have a keyring link</string>
+    <string name="nfc_paste">Paste your keyring link</string>
+    <string name="nfc_browser">Continue in your browser. Sign in as %1$s and confirm your keyring. This window will update automatically.</string>
+    <string name="nfc_account">Your desktop account is different. Sign in with the same account and reopen the link from Desktop.</string>
+    <string name="nfc_browser_action">Open in browser</string>
+    <string name="nfc_waiting">Your keyring is connected. Your partner can sign in and open the other keyring link.</string>
+    <string name="nfc_desktop_confirm">Open the browser to connect this keyring to %1$s?</string>
     <string name="nfc_title">Connect your keyring</string>
     <string name="nfc_preparing">Waiting for your account. Check your internet connection.</string>
     <string name="nfc_confirm">Connect this keyring to %1$s?</string>
@@ -6,7 +14,6 @@
     <string name="nfc_forget">Discard scan</string>
     <string name="nfc_status">View status</string>
     <string name="nfc_claiming">Connecting your keyring…</string>
-    <string name="nfc_waiting">Your keyring is connected. Your partner can now tap the other keyring and sign in.</string>
     <string name="nfc_paired">You are connected! Your shared space is ready.</string>
     <string name="nfc_cancelling">Cancelling the connection…</string>
     <string name="nfc_invalid">This keyring is not recognised. Please check the link.</string>

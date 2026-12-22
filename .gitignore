@@ -26,4 +26,5 @@ GoogleService-Info.plist
 client_secret_*.json
 .firebase/
 hosting/public/.well-known/
+hosting/public/app/
 *-debug.log

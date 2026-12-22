@@ -47,6 +47,8 @@ internal fun CloudSpaceGate(
     onSetDarkTheme: (Boolean) -> Unit = {},
     onSetLanguage: (Language) -> Unit = {},
     tabState: MutableState<MainTab> = rememberSaveable { mutableStateOf(MainTab.WISHES) },
+    onOpenLink: ((String) -> Boolean)? = null,
+    linkCompleted: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     if (repository == null) {
@@ -56,11 +58,14 @@ internal fun CloudSpaceGate(
     val state by repository.cloudState.collectAsState()
     var enteredUnpaired by rememberSaveable(userId) { mutableStateOf(false) }
     SideEffect {
-        if (state.userId == userId && state.phase == CloudPhase.UNPAIRED) enteredUnpaired = true
+        if (linkCompleted) {
+            enteredUnpaired = false
+        } else if (state.userId == userId && state.phase == CloudPhase.UNPAIRED) {
+            enteredUnpaired = true
+        }
     }
-    val showUnpaired =
-        state.userId == userId &&
-            (state.phase == CloudPhase.UNPAIRED || (enteredUnpaired && state.phase != CloudPhase.ERROR))
+    val keepInvitation = enteredUnpaired && !linkCompleted && state.phase != CloudPhase.ERROR
+    val showUnpaired = state.userId == userId && (state.phase == CloudPhase.UNPAIRED || keepInvitation)
     if (showUnpaired) {
         var settings by rememberSaveable(state.userId) { mutableStateOf<UsDialog?>(null) }
         val name = state.displayName.ifBlank { stringResource(Res.string.pair_you) }
@@ -79,6 +84,7 @@ internal fun CloudSpaceGate(
             },
             tab = tabState.value,
             onSelectTab = { tabState.value = it },
+            onOpenLink = onOpenLink,
         ) {
             SettingsSection(darkTheme, language) { settings = it }
         }

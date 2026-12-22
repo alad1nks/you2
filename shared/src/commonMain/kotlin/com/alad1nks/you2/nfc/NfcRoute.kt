@@ -4,11 +4,15 @@ import androidx.compose.runtime.Composable
 import com.alad1nks.you2.feature.nfc.NfcStatusDialog
 import com.alad1nks.you2.resources.generated.Res
 import com.alad1nks.you2.resources.generated.nfc_access
+import com.alad1nks.you2.resources.generated.nfc_account
+import com.alad1nks.you2.resources.generated.nfc_browser
 import com.alad1nks.you2.resources.generated.nfc_cancelling
 import com.alad1nks.you2.resources.generated.nfc_claimed
 import com.alad1nks.you2.resources.generated.nfc_claiming
+import com.alad1nks.you2.resources.generated.nfc_configuration
 import com.alad1nks.you2.resources.generated.nfc_confirm
 import com.alad1nks.you2.resources.generated.nfc_conflict
+import com.alad1nks.you2.resources.generated.nfc_desktop_confirm
 import com.alad1nks.you2.resources.generated.nfc_invalid
 import com.alad1nks.you2.resources.generated.nfc_network
 import com.alad1nks.you2.resources.generated.nfc_paired
@@ -25,12 +29,15 @@ internal fun NfcDialog(
     cancel: () -> Unit,
     account: String,
     confirm: () -> Unit,
+    usesBrowser: Boolean = false,
 ) {
     if (!state.visible) return
     val busy = state.phase in listOf(NfcPhase.CLAIMING, NfcPhase.CANCELLING)
+    val confirmation = if (usesBrowser) Res.string.nfc_desktop_confirm else Res.string.nfc_confirm
     val message =
         when (state.phase) {
-            NfcPhase.CONFIRM -> stringResource(Res.string.nfc_confirm, account)
+            NfcPhase.CONFIRM -> stringResource(confirmation, account)
+            NfcPhase.BROWSER -> stringResource(Res.string.nfc_browser, account)
             NfcPhase.PREPARING -> stringResource(Res.string.nfc_preparing)
             NfcPhase.CLAIMING -> stringResource(Res.string.nfc_claiming)
             NfcPhase.WAITING -> stringResource(Res.string.nfc_waiting)
@@ -48,6 +55,7 @@ internal fun NfcDialog(
         confirm = confirm.takeIf { state.phase == NfcPhase.CONFIRM },
         retry = retry.takeIf { canRetry },
         cancel = cancel.takeIf { canCancel },
+        usesBrowser = usesBrowser,
     )
 }
 
@@ -58,5 +66,7 @@ private fun NfcFailure?.messageId() =
         NfcFailure.CONFLICT -> Res.string.nfc_conflict
         NfcFailure.NETWORK -> Res.string.nfc_network
         NfcFailure.ACCESS -> Res.string.nfc_access
+        NfcFailure.ACCOUNT -> Res.string.nfc_account
+        NfcFailure.CONFIGURATION -> Res.string.nfc_configuration
         NfcFailure.UNKNOWN, null -> Res.string.nfc_unknown
     }

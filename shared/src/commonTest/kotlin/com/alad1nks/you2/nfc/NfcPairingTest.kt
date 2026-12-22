@@ -11,6 +11,79 @@ class NfcPairingTest {
     private val url = "https://you2-ae09a.web.app/nfc/$token"
 
     @Test
+    fun webHandoffRequiresTheOriginalAccountAndExplicitConfirmation() {
+        for (uid in listOf("alice", "bob")) {
+            val client = FakeClient()
+            val pairing = NfcPairing(client)
+            assertTrue(pairing.receiveFragment("#desktop/alice/$token"))
+            pairing.session(null, false, false)
+            assertEquals(NfcPhase.SIGN_IN, pairing.state.value.phase)
+            pairing.session(uid, true, false)
+            assertTrue(client.calls.isEmpty())
+            pairing.confirm()
+            if (uid == "alice") {
+                assertEquals(listOf(uid to token), client.calls)
+            } else {
+                assertEquals(NfcFailure.ACCOUNT, pairing.state.value.failure)
+                assertTrue(pairing.state.value.permanentFailure)
+                pairing.retry()
+                pairing.session("alice", true, false)
+                pairing.confirm()
+                assertTrue(client.calls.isEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun webRejectsMalformedFragmentsAndStatusNeverClaims() {
+        val client = FakeClient()
+        val pairing = NfcPairing(client)
+        assertFalse(pairing.receiveFragment("#desktop//token"))
+        assertFalse(pairing.receiveFragment("#desktop/alice/$token?x"))
+        assertFalse(pairing.receiveFragment("#nfc/$token/"))
+        assertTrue(pairing.receiveFragment("#desktop/alice/status"))
+        pairing.session("alice", true, false)
+        client.observeCallback(NfcClaimStatus.WAITING, null)
+        assertEquals(NfcPhase.WAITING, pairing.state.value.phase)
+        assertTrue(client.calls.isEmpty())
+        val web = NfcPairing(FakeClient())
+        assertTrue(web.receiveFragment("#nfc/$token"))
+        web.session("bob", true, false)
+        assertEquals(NfcPhase.CONFIRM, web.state.value.phase)
+    }
+
+    @Test
+    fun desktopOpensBrowserButOnlyFirestoreCanConfirmOrCancel() {
+        val client = FakeClient()
+        val opens = mutableListOf<Pair<String, String?>>()
+        val browser =
+            object : NfcBrowser {
+                override fun open(userId: String, token: String?, complete: (Boolean) -> Unit) {
+                    opens += userId to token
+                    complete(true)
+                }
+
+                override fun observe(userId: String, onChange: (NfcClaimStatus?, NfcFailure?) -> Unit) =
+                    client.observe(userId, onChange)
+            }
+        val desktop = NfcPairing(browser)
+        desktop.session("alice", true, false)
+        desktop.receiveUrl(url)
+        assertTrue(opens.isEmpty())
+        desktop.confirm()
+        assertEquals(NfcPhase.BROWSER, desktop.state.value.phase)
+        assertEquals("alice" to token, opens.single())
+        client.observeCallback(NfcClaimStatus.NONE, null)
+        assertEquals(NfcPhase.BROWSER, desktop.state.value.phase)
+        client.observeCallback(NfcClaimStatus.WAITING, null)
+        desktop.cancel()
+        assertEquals("alice" to null, opens.last())
+        assertEquals(NfcPhase.WAITING, desktop.state.value.phase)
+        client.observeCallback(NfcClaimStatus.NONE, null)
+        assertEquals(NfcPhase.IDLE, desktop.state.value.phase)
+    }
+
+    @Test
     fun onlyExactNfcUrlsAreAccepted() {
         assertEquals(token, NfcLinks.token(url))
         listOf(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +72,7 @@ import com.alad1nks.you2.resources.generated.cloud_create_invite
 import com.alad1nks.you2.resources.generated.cloud_retry
 import com.alad1nks.you2.resources.generated.cloud_saving
 import com.alad1nks.you2.resources.generated.memories
+import com.alad1nks.you2.resources.generated.nfc_link
 import com.alad1nks.you2.resources.generated.pair_beginning
 import com.alad1nks.you2.resources.generated.pair_body
 import com.alad1nks.you2.resources.generated.pair_close
@@ -105,7 +107,7 @@ import com.alad1nks.you2.resources.generated.wishes
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private enum class PairDialog { INVITE, JOIN }
+private enum class PairDialog { INVITE, JOIN, LINK }
 
 @Composable
 fun UnpairedScreen(
@@ -120,6 +122,7 @@ fun UnpairedScreen(
     onConnected: () -> Unit,
     tab: MainTab,
     onSelectTab: (MainTab) -> Unit,
+    onOpenLink: ((String) -> Boolean)? = null,
     settings: @Composable () -> Unit,
 ) {
     var confirmSignOut by rememberSaveable(state.userId) { mutableStateOf(false) }
@@ -136,6 +139,7 @@ fun UnpairedScreen(
         if (state.inviteCode == null) onCreateInvitation()
     }
     val join = { if (state.inviteCode == null && !pending) dialog = PairDialog.JOIN }
+    val link: (() -> Unit)? = onOpenLink?.let { { dialog = PairDialog.LINK } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         NavigationWorkspace(tab, onSelectTab) {
             val desktop = LocalDesktopLayout.current
@@ -246,7 +250,7 @@ fun UnpairedScreen(
                                             }
                                         }
                                     }
-                                    ConnectionCard(tab, pending, state.inviteCode != null, invite, join)
+                                    ConnectionCard(tab, pending, state.inviteCode != null, invite, join, link)
                                     settings()
                                     OutlinedButton(
                                         { confirmSignOut = true },
@@ -256,8 +260,10 @@ fun UnpairedScreen(
                                         Text(stringResource(Res.string.sign_out), Modifier.padding(start = 10.dp))
                                     }
                                 } else {
+                                    // Let the card measure at its full height before dividing spare space.
+                                    Spacer(Modifier.weight(1f))
                                     Column(
-                                        Modifier.fillMaxWidth().weight(1f).padding(top = 10.dp, bottom = 16.dp),
+                                        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
                                     ) {
@@ -276,9 +282,10 @@ fun UnpairedScreen(
                                             }
                                         }
                                         Box(Modifier.widthIn(max = 440.dp)) {
-                                            ConnectionCard(tab, pending, state.inviteCode != null, invite, join)
+                                            ConnectionCard(tab, pending, state.inviteCode != null, invite, join, link)
                                         }
                                     }
+                                    Spacer(Modifier.weight(1f))
                                 }
                             }
                         }
@@ -289,7 +296,9 @@ fun UnpairedScreen(
         }
     }
     val connected = state.phase == CloudPhase.READY
-    if (connected || dialog != null) {
+    if (!connected && dialog == PairDialog.LINK && onOpenLink != null) {
+        LinkDialog(onOpenLink) { dialog = null }
+    } else if (connected || dialog != null) {
         PairingDialog(
             state,
             dialog == PairDialog.JOIN,
@@ -322,6 +331,7 @@ private fun ConnectionCard(
     hasInvitation: Boolean,
     invite: () -> Unit,
     join: () -> Unit,
+    link: (() -> Unit)?,
 ) {
     Surface(
         Modifier.fillMaxWidth(),
@@ -352,6 +362,11 @@ private fun ConnectionCard(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
             ) {
                 Text(stringResource(Res.string.pair_have_code))
+            }
+            if (!hasInvitation && link != null) {
+                TextButton(link, Modifier.fillMaxWidth().testTag("pair-link"), enabled = !pending) {
+                    Text(stringResource(Res.string.nfc_link))
+                }
             }
             if (hasInvitation) {
                 Text(
