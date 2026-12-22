@@ -285,6 +285,11 @@ Owners can inspect historical codes. Other signed-in users can read only the cur
 unexpired invitation for a one-member space if they know its code. Keep device clocks accurate
 for expiry. Two simultaneous acceptances cannot add a third member.
 
+A pending invitation lets its owner read the space, renew the code and edit their own name.
+Shared wishes and photos require two distinct members, whether they paired by invitation or NFC.
+Reading a partner's profile requires both accounts to appear in that space's member list and both
+profiles to point to the same space.
+
 Wish dates are local calendar dates (`YYYY-MM-DD`, years 0001–9999). Writes use server timestamps.
 Completion preserves the first successful author and date. Restoring a wish clears its completion.
 Retries reuse the document ID. Initial profile creation, pairing, completion and photo uploads
@@ -316,8 +321,9 @@ PNG files. Closing the form without saving uploads nothing.
    server references before deleting and retry later. Clearing app or browser data can lose the
    queue. Desktop keeps it under `~/.you2/image-cleanup/`. Orphan cleanup is best effort.
 
-Both members can read and create objects for an existing wish and delete objects even after the
-wish is gone. Listing, overwrites and metadata updates are denied. Image IDs allow 1–128 letters,
+Both members can read and create objects for an existing wish. Storage checks the wish again on
+deletion and only allows cleanup after the file is absent from both the cover and attachments
+or the wish itself is gone. Listing, overwrites and metadata updates are denied. Image IDs allow 1–128 letters,
 digits, underscores or hyphens. The rules require a matching extension and MIME type (`.jpg`,
 `.png` or `.webp`) and a nonempty file up to 5 MiB. They do not inspect image bytes, restrict
 optional metadata on creation or cap aggregate uploads. The 12-attachment limit applies to the

@@ -35,8 +35,8 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
     await setDoc(doc(db, 'couples/pair'), { memberIds: ['alice', 'bob'] });
-    await setDoc(doc(db, 'couples/pair/wishes/wish'), { title: 'Fixture' });
-    await setDoc(doc(db, 'couples/other'), { memberIds: ['eve'] });
+    await setDoc(doc(db, 'couples/pair/wishes/wish'), { content: { cover: null, attachments: [] } });
+    await setDoc(doc(db, 'couples/other'), { memberIds: ['eve', 'dan'] });
     await setDoc(doc(db, 'couples/other/wishes/wish'), { title: 'Other pair' });
   });
 });
@@ -75,6 +75,29 @@ test('deleted wishes hide images but members can clean up remaining files', asyn
   await assertFails(getMetadata(image('bob')));
   await assertFails(upload('bob', 'couples/pair/wishes/wish/new.jpg'));
   await assertSucceeds(deleteObject(image('bob')));
+});
+
+test('cleanup waits until neither the cover nor attachments reference the image', async () => {
+  await upload('alice');
+  const setImages = (cover, attachments) => env.withSecurityRulesDisabled(context =>
+    updateDoc(doc(context.firestore(), 'couples/pair/wishes/wish'), { content: { cover, attachments } }));
+  await setImages(path, []);
+  await assertFails(deleteObject(image('alice')));
+  await setImages(null, ['PLANS', path]);
+  await assertFails(deleteObject(image('bob')));
+  await assertSucceeds(getBytes(image('bob')));
+  await setImages(null, ['PLANS']);
+  await assertSucceeds(deleteObject(image('bob')));
+});
+
+test('pending invitations and malformed member lists do not open private photos', async () => {
+  await upload('alice');
+  for (const memberIds of [['alice'], ['alice', 'alice'], ['alice', 'bob', 'eve'], { alice: true, bob: true }]) {
+    await env.withSecurityRulesDisabled(context => updateDoc(doc(context.firestore(), 'couples/pair'), { memberIds }));
+    await assertFails(getMetadata(image('alice')));
+    await assertFails(upload('alice', 'couples/pair/wishes/wish/new.jpg'));
+    await assertFails(deleteObject(image('alice')));
+  }
 });
 
 test('removed members lose access even if they know the path', async () => {
