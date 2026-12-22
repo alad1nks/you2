@@ -1,4 +1,12 @@
 <resources>
+    <string name="nfc_configuration">Бұл веб-нұсқада салпыншақты қосу мүмкін емес. Сілтемені мобильді қолданбада ашыңыз.</string>
+    <string name="nfc_link">Менде салпыншақ сілтемесі бар</string>
+    <string name="nfc_paste">Салпыншағыңыздың сілтемесін қойыңыз</string>
+    <string name="nfc_browser">Браузерде %1$s аккаунтына кіріп, салпыншақты қосуды растаңыз. Бұл терезе автоматты түрде жаңарады.</string>
+    <string name="nfc_account">Компьютерде басқа аккаунт таңдалған. Сол аккаунтқа кіріп, сілтемені компьютердегі қолданбадан қайта ашыңыз.</string>
+    <string name="nfc_browser_action">Браузерде ашу</string>
+    <string name="nfc_waiting">Салпыншақ қосылды. Серіктесіңіз өз аккаунтына кіріп, екінші салпыншақтың сілтемесін ашуы керек.</string>
+    <string name="nfc_desktop_confirm">Салпыншақты %1$s аккаунтына қосу үшін браузерді ашасыз ба?</string>
     <string name="nfc_title">Салпыншақты қосу</string>
     <string name="nfc_preparing">Аккаунттың жүктелуін күтіп жатырмыз. Интернет байланысын тексеріңіз.</string>
     <string name="nfc_confirm">Салпыншақты %1$s аккаунтына қосасыз ба?</string>
@@ -6,7 +14,6 @@
     <string name="nfc_forget">Сканерлеуді ұмыту</string>
     <string name="nfc_status">Күйі</string>
     <string name="nfc_claiming">Салпыншақ қосылып жатыр…</string>
-    <string name="nfc_waiting">Салпыншақ қосылды. Серіктесіңіз телефонды екінші салпыншаққа жақындатып, өз аккаунтына кіруі керек.</string>
     <string name="nfc_paired">Сіздер қосылдыңыздар! Ортақ кеңістік дайын.</string>
     <string name="nfc_cancelling">Қосу тоқтатылып жатыр…</string>
     <string name="nfc_invalid">Салпыншақ танылмады. Сілтемені тексеріңіз.</string>

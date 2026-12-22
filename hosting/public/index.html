@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:,">
   <title>Брелоки для двоих — you2</title>
   <style>
@@ -26,6 +26,10 @@
     .tags { display: block; width: 100%; height: clamp(110px, 22svh, 186px); margin: 10px auto; }
     h1 { font-size: clamp(1.6rem, 7.5vw, 2rem); letter-spacing: -.04em; color: #102000; line-height: 1.15; }
     .intro { max-width: 22rem; margin: 10px auto 20px; text-wrap: balance; }
+    button {
+      width: 100%; margin-bottom: 16px; padding: 14px 18px; border: none;
+      border-radius: 28px; background: #4c662b; color: white; font: inherit; font-weight: 600; cursor: pointer;
+    }
     ol { list-style: none; margin: 0; padding: 0; text-align: left; }
     li {
       display: grid;
@@ -99,7 +103,8 @@
       <path fill="#91ae61" d="M130 19q1 13 12 14-11 1-12 14-1-13-12-14 11-1 12-14M32 81q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M251 111q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/>
     </svg>
     <h1>Брелоки для двоих</h1>
-    <p class="intro">Чтобы создать пару в you2, каждому из вас нужен свой брелок и приложение.</p>
+    <p class="intro">У каждого из вас своя ссылка. Откройте её в браузере или вставьте в you2 на экране создания пары.</p>
+    <button id="web" type="button" hidden>Продолжить в браузере</button>
     <ol role="list">
       <li>
         <span class="number" aria-hidden="true">1</span>
@@ -134,5 +139,6 @@
     </ol>
     <p class="partner">Попросите партнёра повторить эти шаги со вторым брелком.</p>
   </main>
+  <script src="/pairing.js"></script>
 </body>
 </html>

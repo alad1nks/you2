@@ -156,6 +156,8 @@ private final class CloudSession {
     var cache = false
     var pending = false
     var creatingProfile = false
+    var profileCached = true
+    var profilePending = false
     var phase = NativeCloudPhase.loading
     var invite: String?
 
@@ -190,6 +192,8 @@ private final class CloudSession {
                 return
             }
             guard let name = snapshot.get("name") as? String else { self.fail(CloudError.data); return }
+            self.profileCached = snapshot.metadata.isFromCache
+            self.profilePending = snapshot.metadata.hasPendingWrites
             self.name = name
             if let id = snapshot.get("coupleId") as? String {
                 if id != self.pairId { self.observePair(id) } else { self.publish() }
@@ -267,7 +271,8 @@ private final class CloudSession {
         if phase != .error, partnerName != nil, loaded { phase = .ready }
         emit(NativeCloudSnapshot(phase: phase, displayName: name, coupleId: pairId,
                                  inviteCode: invite, partnerId: partnerId, partnerName: partnerName,
-                                 wishes: wishes, fromCache: cache, pendingWrites: pending, failure: failure))
+                                 wishes: wishes, fromCache: cache || profileCached,
+                                 pendingWrites: pending || profilePending, failure: failure))
     }
 
     func fail(_ error: Error?) {

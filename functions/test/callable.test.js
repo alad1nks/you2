@@ -39,6 +39,15 @@ test('Admin SDK transactions complete a pair and retry without duplicating it', 
   await assert.rejects(cancelNfcClaim.run({ auth: { uid: 'alice' }, data: { expectedUserId: 'alice' } }), { code: 'failed-precondition' });
 });
 
+test('pairing initializes unnamed profiles only on completion and preserves chosen names', async () => {
+  await db.doc('users/alice').update({ name: '' });
+  await invoke('alice', tokens[0]);
+  assert.equal((await db.doc('users/alice').get()).data().name, '');
+  await invoke('bob', tokens[1]);
+  assert.equal((await db.doc('users/alice').get()).data().name, 'you2');
+  assert.equal((await db.doc('users/bob').get()).data().name, 'bob');
+});
+
 test('Admin SDK serializes competing claims and cancellation frees the slot', async () => {
   const results = await Promise.allSettled([invoke('alice', tokens[0]), invoke('eve', tokens[0])]);
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);

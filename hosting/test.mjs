@@ -33,6 +33,11 @@ if (!live) {
   assert.match(html, /Установите you2.*Android.*iOS.*Ссылок на Google Play и App Store пока нет/s);
   assert.match(html, /После установки.*снова приложите телефон к брелку.*вторым брелком/s);
   assert.match(html, /default-src 'none'/);
-  assert.doesNotMatch(html, /<(script|form|a)\b|https?:\/\//i);
+  assert.doesNotMatch(html, /<(form|a)\b|https?:\/\//i);
+  assert.match(html, /<script src="\/pairing.js"><\/script>/);
+  assert.match(html, /script-src 'self'; connect-src 'self'/);
+  const script = await fetch(`${base}/pairing.js`);
+  assert.equal(script.status, 200);
+  assert.equal(await script.text(), await readFile(new URL('./public/pairing.js', import.meta.url), 'utf8'));
 }
 console.log('Hosting URL routing, associations and headers passed.');

@@ -1,4 +1,12 @@
 <resources>
+    <string name="nfc_configuration">В этой веб-версии подключение брелка недоступно. Откройте ссылку в мобильном приложении.</string>
+    <string name="nfc_link">У меня есть ссылка на брелок</string>
+    <string name="nfc_paste">Вставьте ссылку на свой брелок</string>
+    <string name="nfc_browser">В браузере войдите в аккаунт %1$s и подтвердите подключение брелка. Это окно обновится автоматически.</string>
+    <string name="nfc_account">На компьютере выбран другой аккаунт. Войдите в тот же аккаунт и снова откройте ссылку из приложения на компьютере.</string>
+    <string name="nfc_browser_action">Открыть в браузере</string>
+    <string name="nfc_waiting">Брелок подключён. Партнёру нужно войти в свой аккаунт и открыть ссылку на второй брелок.</string>
+    <string name="nfc_desktop_confirm">Открыть браузер для подключения брелка к аккаунту %1$s?</string>
     <string name="nfc_title">Подключение брелка</string>
     <string name="nfc_preparing">Ждём загрузки аккаунта. Проверьте подключение к интернету.</string>
     <string name="nfc_confirm">Подключить брелок к аккаунту %1$s?</string>
@@ -6,7 +14,6 @@
     <string name="nfc_forget">Забыть сканирование</string>
     <string name="nfc_status">Статус</string>
     <string name="nfc_claiming">Подключаем брелок…</string>
-    <string name="nfc_waiting">Ваш брелок подключён. Партнёру нужно приложить телефон к другому брелку и войти в свой аккаунт.</string>
     <string name="nfc_paired">Вы связаны! Ваше общее пространство готово.</string>
     <string name="nfc_cancelling">Отменяем подключение…</string>
     <string name="nfc_invalid">Брелок не распознан. Проверьте ссылку.</string>

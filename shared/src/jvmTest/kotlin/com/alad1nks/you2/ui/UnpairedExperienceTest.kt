@@ -32,6 +32,7 @@ import com.alad1nks.you2.core.model.Language
 import com.alad1nks.you2.core.ui.LocalAppLocale
 import com.alad1nks.you2.core.ui.MainTab
 import com.alad1nks.you2.feature.designsystem.theme.AppTheme
+import com.alad1nks.you2.nfc.NfcLinks
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.Test
@@ -40,12 +41,46 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class UnpairedExperienceTest {
     @Test
+    fun linkEntryIsSeparateFromInvitationCodes() {
+        for (width in listOf(320, 768, 1280)) {
+            runDesktopComposeUiTest(width = width, height = 640) {
+                val repository = PairingCloud()
+                var accepted = false
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(1f), LocalAppLocale provides "en") {
+                        AppTheme(false) {
+                            CloudSpaceGate(repository, "user", {}, onOpenLink = {
+                                accepted = NfcLinks.token(it) != null
+                                accepted
+                            }) { Text("Private wishes") }
+                        }
+                    }
+                }
+                onNodeWithTag("pair-link").performScrollTo().assertIsDisplayed().performClick()
+                onNodeWithTag("pair-link-input").performTextInput("https://you2-ae09a.web.app/nfc/")
+                onNodeWithTag("pair-link-submit").performClick()
+                onNodeWithText("This keyring is not recognised.", substring = true).assertIsDisplayed()
+                onNodeWithTag("pair-link-input").performTextInput("a".repeat(43))
+                onNodeWithTag("pair-link-submit").performClick()
+                onNodeWithTag("pair-link-input").assertDoesNotExist()
+                assertEquals(true, accepted)
+                assertEquals(0, repository.creations)
+                assertEquals(null, repository.joined)
+            }
+        }
+    }
+
+    @Test
     fun desktopPairingUsesPersistentNavigation() =
         runDesktopComposeUiTest(width = 1280, height = 900) {
             val repository = PairingCloud()
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(1f), LocalAppLocale provides "en") {
-                    AppTheme(false) { CloudSpaceGate(repository, "user", {}) { Text("Private wishes") } }
+                    AppTheme(false) {
+                        CloudSpaceGate(repository, "user", {}, onOpenLink = { NfcLinks.token(it) != null }) {
+                            Text("Private wishes")
+                        }
+                    }
                 }
             }
             onNodeWithTag("desktop-navigation").assertIsDisplayed()
@@ -118,6 +153,7 @@ class UnpairedExperienceTest {
                                     )
                                 },
                             language = Language.ENGLISH,
+                            onOpenLink = { NfcLinks.token(it) != null },
                         ) { Text("Private wishes") }
                     }
                 }

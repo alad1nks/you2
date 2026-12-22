@@ -77,13 +77,22 @@ internal class WebCloudProvider(
         var profileListener: (() -> Unit)? = null
         val pairListeners = mutableListOf<() -> Unit>()
         var creatingProfile = false
+        var profileCached = true
+        var profilePending = false
         var snapshot =
             NativeCloudSnapshot(NativeCloudPhase.LOADING, "", null, null, null, null, emptyList(), false, false, null)
 
         fun current() = active && auth.currentUser?.id == uid
 
         fun publish() {
-            if (current()) changed(snapshot)
+            if (current()) {
+                changed(
+                    snapshot.copy(
+                        fromCache = snapshot.fromCache || profileCached,
+                        pendingWrites = snapshot.pendingWrites || profilePending,
+                    ),
+                )
+            }
         }
 
         fun close() {
@@ -103,6 +112,8 @@ internal class WebCloudProvider(
                     partnerId = null,
                     partnerName = null,
                     wishes = emptyList(),
+                    fromCache = false,
+                    pendingWrites = false,
                 )
         }
 
@@ -145,6 +156,8 @@ internal class WebCloudProvider(
                     } else {
                         val fields = data.data()
                         val name = fields.name as String
+                        profileCached = data.metadata.fromCache as Boolean
+                        profilePending = data.metadata.hasPendingWrites as Boolean
                         val pair = fields.coupleId as String?
                         snapshot = snapshot.copy(displayName = name)
                         if (pair == null) {

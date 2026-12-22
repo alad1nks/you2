@@ -39,8 +39,10 @@ membership intact. The app has no unlink or account deletion flow.
   privately. The other chooses **I have an invite code** and pastes it. Codes are single-use and
   expire after 24 hours. Reopening the dialog shows the current code. Creating a new code permanently
   invalidates the previous one.
-- **NFC keyrings on Android or iOS.** Each person scans a different keyring from the same provisioned
-  kit, signs in and confirms the displayed account. The first waits for the second. Closing the
+- **Keyring links on all platforms.** Each person uses a different link from the same provisioned
+  kit, signs in and confirms the displayed account. Paste a link using **I have a keyring link**
+  or tap the keyring on Android or iOS. Desktop opens Web for confirmation with the same account.
+  The first waits for the second. Closing the
   dialog keeps the reservation. Reopen it from settings to check or cancel a waiting claim.
   See [NFC keyring pairing](#nfc-keyring-pairing) for device and backend requirements.
 
@@ -167,8 +169,10 @@ Photo saves use Web Locks and `localStorage`, so use HTTPS or localhost with sit
 See [Web image storage](#web-image-storage) for bucket CORS.
 
 `./gradlew :webApp:jsBrowserDistribution` writes static files to
-`webApp/build/dist/js/productionExecutable`. The [browser host](webApp/src/webMain) and the
-[Firebase Hosting fallback](hosting/public/index.html) are separate sites.
+`webApp/build/dist/js/productionExecutable`. The [browser host](webApp/src/webMain) builds separately
+from the [Firebase Hosting fallback](hosting/public/index.html). For link pairing, configure
+`YOU2_RECAPTCHA_SITE_KEY` and [stage the browser build](functions/README.md#web-and-desktop)
+under `hosting/public/app/`.
 
 ## Code organization
 
@@ -340,8 +344,10 @@ A waiting claim can be cancelled. The second distinct account completes the pair
 Both check `expectedUserId` against the authenticated UID. Debug builds use the App Check debug
 provider. Release builds use Play Integrity on Android and App Attest on iOS.
 
-[firebase.json](firebase.json) rewrites `/nfc/**` to a static Russian-language page explaining
-installation and rescanning with both keyrings. There are no store links or deferred claims.
+[firebase.json](firebase.json) rewrites `/nfc/**` to a Russian-language fallback page.
+When the Web build is staged, the page offers to continue in the browser. Desktop opens
+the same Web build and follows the signed-in user's claim and profile through Firestore.
+Web uses reCAPTCHA Enterprise. There are no store links or automatic claims.
 See [NFC setup and testing](functions/README.md) for kit provisioning, signing certificates,
 Associated Domains, App Check registration, deployment and physical-device tests.
 
@@ -408,12 +414,13 @@ quotes the emulator list and uses the batch wrapper inside the command.
 ```
 
 For Hosting, first [prepare the local associations](functions/README.md#android-test-setup).
-`hosting/prepare.mjs` replaces **both** ignored files in `hosting/public/.well-known/`. Pass all
-Android certificate fingerprints together and include the Apple app ID to retain iOS associations.
-Omitting the Apple argument writes an empty iOS list. Then check the files, routes, headers and page.
+`hosting/prepare.mjs` normally replaces **both** ignored files in `hosting/public/.well-known/`.
+Pass all Android fingerprints together and include the Apple app ID as an argument or through
+`YOU2_APPLE_APP_ID` to retain iOS associations. Use `--ios` to update only the Apple association.
 
 ```sh
 node hosting/verify.mjs
+node --test hosting/pairing.test.mjs
 ./scripts/firebase.sh emulators:exec --project demo-you2 --only hosting "node hosting/test.mjs"
 ```
 

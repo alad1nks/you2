@@ -6,6 +6,8 @@ import com.alad1nks.you2.core.data.repository.WishDocument
 import com.alad1nks.you2.core.model.AuthError
 import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishDraft
+import com.alad1nks.you2.nfc.DesktopNfcBrowser
+import com.alad1nks.you2.nfc.NfcClaimStatus
 import com.google.gson.Gson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +25,27 @@ import kotlin.test.assertTrue
 
 /** Uses only demo-you2 and user JWTs accepted by the emulator, never admin bypass credentials. */
 class DesktopFirestoreIntegrationTest {
+    @Test
+    fun desktopReadsOnlyItsOwnClaim() {
+        val host = System.getenv("FIRESTORE_EMULATOR_HOST")
+        assumeTrue("Run through firebase emulators:exec", host != null)
+        runBlocking {
+            withContext(Dispatchers.Main) {
+                val uid = "reader-${UUID.randomUUID()}"
+                val api = DesktopFirestoreApi("demo-you2", "http://$host/v1")
+                val browser = DesktopNfcBrowser(TestAuth(uid), { jwt(uid) }, api)
+                val received = CompletableDeferred<NfcClaimStatus?>()
+                val stop = browser.observe(uid) { status, _ -> received.complete(status) }
+                try {
+                    assertEquals(NfcClaimStatus.NONE, withTimeout(10_000) { received.await() })
+                } finally {
+                    stop()
+                    browser.close()
+                }
+            }
+        }
+    }
+
     @Test
     fun pairingAndWishLifecycleObeyTheDeployedRules() {
         val host = System.getenv("FIRESTORE_EMULATOR_HOST")

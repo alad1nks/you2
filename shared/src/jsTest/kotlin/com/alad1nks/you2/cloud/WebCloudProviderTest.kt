@@ -11,7 +11,10 @@ import com.alad1nks.you2.core.model.DateSource
 import com.alad1nks.you2.core.model.WishCategory
 import com.alad1nks.you2.core.model.WishDraft
 import com.alad1nks.you2.core.model.WishImage
+import com.alad1nks.you2.nfc.NfcClaimStatus
+import com.alad1nks.you2.nfc.WebNfcClient
 import com.alad1nks.you2.ui.normalizePhoto
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.await
 import kotlinx.coroutines.delay
@@ -30,6 +33,21 @@ import kotlin.test.assertTrue
 
 /** Run through the Firestore emulator; never connects to the production Firebase project. */
 class WebCloudProviderTest {
+    @Test
+    fun claimListenerUsesTheAuthenticatedFirestoreSession() =
+        MainScope().promise {
+            val alice = Client(start = false)
+            val received = CompletableDeferred<NfcClaimStatus?>()
+            val client = WebNfcClient(false, alice.db, { alice.uid })
+            val stop = client.observe(alice.uid) { status, _ -> received.complete(status) }
+            try {
+                assertEquals(NfcClaimStatus.NONE, withTimeout(10_000) { received.await() })
+            } finally {
+                stop()
+                terminate(alice.db).await()
+            }
+        }
+
     @Test
     fun twoAccountsSyncPairingWishesAndMemoriesAndRejectOutsiders() =
         MainScope().promise {

@@ -85,7 +85,8 @@ export async function claimTag(db, uid, token, timestamp) {
     const partnerClaimRef = db.doc(`nfcClaims/${kit[otherKey]}`);
     const partner = (await tx.get(partnerRef)).data();
     const partnerClaim = (await tx.get(partnerClaimRef)).data();
-    requireState(partner && partner.coupleId === null, 'Your partner already has a shared space.');
+    requireState(partner && typeof partner.name === 'string' && partner.coupleId === null,
+      'Your partner needs an available profile.');
     requireState(partnerClaim?.kitId === tag.kitId && partnerClaim.slot === (tag.slot === 'A' ? 'B' : 'A') &&
       waiting(partnerClaim), 'Partner claim has changed.');
     // Admin writes bypass rules. Never replace an existing couple even on an ID collision.
@@ -93,8 +94,11 @@ export async function claimTag(db, uid, token, timestamp) {
     const coupleId = newPairRef.id;
     const members = tag.slot === 'A' ? [uid, kit.ownerB] : [kit.ownerA, uid];
     tx.set(newPairRef, { memberIds: members, inviteId: null, createdAt: timestamp() });
-    tx.update(userRef, { coupleId });
-    tx.update(partnerRef, { coupleId });
+    // New profiles can still have an empty name. All clients require nonblank
+    // names when loading a completed space. Never derive one from private email.
+    const membership = profile => profile.name.trim() ? { coupleId } : { coupleId, name: 'you2' };
+    tx.update(userRef, membership(user));
+    tx.update(partnerRef, membership(partner));
     tx.update(kitRef, { [ownerKey]: uid, coupleId });
     tx.set(claimRef, { kitId: tag.kitId, slot: tag.slot, status: 'paired', coupleId });
     tx.update(partnerClaimRef, { status: 'paired', coupleId });

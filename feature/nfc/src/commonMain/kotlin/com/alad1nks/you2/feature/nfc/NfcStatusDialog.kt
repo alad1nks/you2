@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.alad1nks.you2.resources.generated.Res
+import com.alad1nks.you2.resources.generated.nfc_browser_action
 import com.alad1nks.you2.resources.generated.nfc_cancel
 import com.alad1nks.you2.resources.generated.nfc_close
 import com.alad1nks.you2.resources.generated.nfc_connect
@@ -25,6 +26,7 @@ fun NfcStatusDialog(
     confirm: (() -> Unit)?,
     retry: (() -> Unit)?,
     cancel: (() -> Unit)?,
+    usesBrowser: Boolean = false,
 ) {
     AlertDialog(
         modifier = Modifier.testTag("nfc-dialog"),
@@ -41,7 +43,9 @@ fun NfcStatusDialog(
                 busy -> {}
 
                 confirm != null -> {
-                    TextButton(confirm) { Text(stringResource(Res.string.nfc_connect)) }
+                    TextButton(confirm) {
+                        Text(stringResource(if (usesBrowser) Res.string.nfc_browser_action else Res.string.nfc_connect))
+                    }
                 }
 
                 retry != null -> {
@@ -55,7 +59,9 @@ fun NfcStatusDialog(
         },
         dismissButton = {
             if (cancel != null) {
-                TextButton(cancel) { Text(stringResource(Res.string.nfc_cancel)) }
+                TextButton(cancel) {
+                    Text(stringResource(if (usesBrowser) Res.string.nfc_browser_action else Res.string.nfc_cancel))
+                }
             } else if (confirm != null || retry != null) {
                 TextButton(dismiss) { Text(stringResource(Res.string.nfc_forget)) }
             }

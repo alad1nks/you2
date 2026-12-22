@@ -31,6 +31,7 @@ import com.alad1nks.you2.nfc.NfcDialog
 import com.alad1nks.you2.nfc.NfcPairing
 import com.alad1nks.you2.nfc.NfcPhase
 import org.koin.compose.KoinApplication
+import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.koinConfiguration
@@ -45,7 +46,8 @@ fun App(
         val viewModel = koinViewModel<MainViewModel>()
         val authViewModel = koinViewModel<AuthViewModel>()
         val auth by authViewModel.state.collectAsState()
-        val nfc = nfcPairing?.state?.collectAsState()?.value
+        val pairing = nfcPairing ?: getKoin().getOrNull<NfcPairing>()
+        val nfc = pairing?.state?.collectAsState()?.value
         // Keep the destination across auth changes; private screen state stays keyed by account.
         val tabState = rememberSaveable { mutableStateOf(MainTab.WISHES) }
         val darkTheme by viewModel.darkTheme.collectAsState(isSystemInDarkTheme())
@@ -55,7 +57,7 @@ fun App(
         viewModel.cloud?.let { repository ->
             val cloud by repository.cloudState.collectAsState()
             LaunchedEffect(auth.user?.id, auth.restoringSession, cloud) {
-                nfcPairing?.session(
+                pairing?.session(
                     auth.user?.id,
                     cloud.userId == auth.user?.id && !cloud.busy && !cloud.fromCache && !cloud.pendingWrites &&
                         cloud.phase in listOf(CloudPhase.UNPAIRED, CloudPhase.READY) && cloud.failure == null,
@@ -74,7 +76,8 @@ fun App(
             }
         }
         AppTheme(darkTheme = darkTheme) {
-            val reopen = if (nfc?.observing == true) nfcPairing::reopen else null
+            val current = pairing?.belongsTo(auth.user?.id) == true
+            val reopen = if (current && nfc?.observing == true) pairing::reopen else null
             CompositionLocalProvider(LocalAppLocale provides language.code, LocalNfcStatus provides reopen) {
                 Surface(Modifier.fillMaxSize()) {
                     if (auth.user != null) {
@@ -94,7 +97,7 @@ fun App(
                                     authViewModel,
                                     language,
                                     viewModel::changeLanguage,
-                                    onBackToGuest = nfcPairing::dismiss,
+                                    onBackToGuest = pairing::dismiss,
                                 )
                             } else {
                                 GuestExperience(auth, authViewModel, language, viewModel::changeLanguage, tabState)
@@ -109,6 +112,8 @@ fun App(
                                 viewModel::changeDarkTheme,
                                 viewModel::changeLanguage,
                                 tabState,
+                                onOpenLink = pairing?.let { it::receiveUrl },
+                                linkCompleted = current && nfc?.phase == NfcPhase.PAIRED,
                             ) {
                                 AppContent(
                                     space,
@@ -130,14 +135,15 @@ fun App(
                             }
                         }
                     }
-                    if (nfc != null && !auth.restoringSession) {
+                    if (current && nfc != null && !auth.restoringSession) {
                         NfcDialog(
                             nfc,
-                            nfcPairing::dismiss,
-                            nfcPairing::retry,
-                            nfcPairing::cancel,
+                            pairing::dismiss,
+                            pairing::retry,
+                            pairing::cancel,
                             auth.user?.let { it.email.ifBlank { it.id } }.orEmpty(),
-                            nfcPairing::confirm,
+                            pairing::confirm,
+                            pairing.usesBrowser,
                         )
                     }
                 }
