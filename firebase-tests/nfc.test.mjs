@@ -55,6 +55,9 @@ test('A then B creates one pair, preserves names and retries are idempotent', as
   assert.equal((await read('nfcClaims/alice')).status, 'paired');
   assert.equal(await admin(async db => (await getDocs(collection(db, 'couples'))).size), 1);
   await assertSucceeds(getDoc(doc(client('alice'), 'users/bob')));
+  for (const uid of ['alice', 'bob']) {
+    await assertSucceeds(getDocs(collection(client(uid), 'couples', result.coupleId, 'wishes')));
+  }
   await assertFails(getDoc(doc(client('eve'), `couples/${result.coupleId}`)));
 });
 

@@ -1,13 +1,24 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function member(coupleId) {
-      return request.auth != null && request.auth.uid in
-        firestore.get(/databases/(default)/documents/couples/$(coupleId)).data.memberIds;
+    function inPair(members) {
+      return members is list && members.size() == 2 &&
+        members[0] is string && members[1] is string && members[0] != members[1] && request.auth.uid in members;
+    }
+
+    function pairedMember(coupleId) {
+      return request.auth != null &&
+        inPair(firestore.get(/databases/(default)/documents/couples/$(coupleId)).data.memberIds);
     }
 
     function wishExists(coupleId, wishId) {
       return firestore.exists(/databases/(default)/documents/couples/$(coupleId)/wishes/$(wishId));
+    }
+
+    function unreferenced(coupleId, wishId, fileName) {
+      let wish = firestore.get(/databases/(default)/documents/couples/$(coupleId)/wishes/$(wishId));
+      let image = 'couples/' + coupleId + '/wishes/' + wishId + '/' + fileName;
+      return wish == null || (wish.data.content.cover != image && !(image in wish.data.content.attachments));
     }
 
     function validImage(fileName) {
@@ -19,12 +30,12 @@ service firebase.storage {
     }
 
     match /couples/{coupleId}/wishes/{wishId}/{fileName} {
-      allow get: if member(coupleId) && wishExists(coupleId, wishId);
+      allow get: if pairedMember(coupleId) && wishExists(coupleId, wishId);
       // Save the wish first, then upload under a new random image ID.
-      allow create: if resource == null && member(coupleId) && wishExists(coupleId, wishId) &&
+      allow create: if resource == null && pairedMember(coupleId) && wishExists(coupleId, wishId) &&
         validImage(fileName);
-      // Allow cleanup even after the wish document has been removed.
-      allow delete: if member(coupleId);
+      // Recheck the current references in case the wish changed after the client's cleanup read.
+      allow delete: if pairedMember(coupleId) && unreferenced(coupleId, wishId, fileName);
       // No listing, overwriting, or client metadata updates. Replace images with new IDs.
     }
     // Every other path and operation is denied by default.
