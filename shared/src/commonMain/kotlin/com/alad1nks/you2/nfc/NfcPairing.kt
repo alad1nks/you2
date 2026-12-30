@@ -77,7 +77,7 @@ class NfcPairing private constructor(private val client: NfcClient?, private val
     private var listenerFailure: NfcFailure? = null
     private var remoteStatus: NfcClaimStatus? = null
     private var retryCancellation = false
-    private var waitingSeenDuringClaim = false
+    private var recoveringClaim = pending?.userId != null
 
     internal fun belongsTo(uid: String?) = sessionKnown && userId == uid
 
@@ -101,6 +101,7 @@ class NfcPairing private constructor(private val client: NfcClient?, private val
             reopen()
             return true
         }
+        recoveringClaim = false
         pending = NfcPending(token, userId)
         desktopAccount = null
         client?.savePending(pending)
@@ -184,12 +185,11 @@ class NfcPairing private constructor(private val client: NfcClient?, private val
                 remoteStatus = status
                 when (status) {
                     NfcClaimStatus.PAIRED -> {
-                        if (current.observing || current.phase == NfcPhase.BROWSER) paired()
+                        if (recoveringClaim || current.observing || current.phase == NfcPhase.BROWSER) paired()
                     }
 
                     NfcClaimStatus.WAITING -> {
-                        if (current.phase == NfcPhase.CLAIMING) waitingSeenDuringClaim = true
-                        if (current.phase in listOf(NfcPhase.IDLE, NfcPhase.BROWSER) ||
+                        if (recoveringClaim || current.phase in listOf(NfcPhase.IDLE, NfcPhase.BROWSER) ||
                             (current.observing && !retryCancellation)
                         ) {
                             waiting(current.phase == NfcPhase.IDLE || current.visible)
@@ -232,11 +232,13 @@ class NfcPairing private constructor(private val client: NfcClient?, private val
             return
         }
         val ticket = generation
-        waitingSeenDuringClaim = false
+        // The user's server snapshot can confirm a transaction even if its HTTP response is lost.
+        recoveringClaim = true
         mutableState.value = NfcState(NfcPhase.CLAIMING, visible = true)
         if (listenerFailure != null) listen(uid)
+        if (state.value.phase != NfcPhase.CLAIMING) return
         client.claim(uid, value.token) { result, failure ->
-            if (closed || ticket != generation) return@claim
+            if (closed || ticket != generation || state.value.phase != NfcPhase.CLAIMING) return@claim
             when {
                 failure != null -> {
                     val error = NfcState(NfcPhase.ERROR, failure, true)
@@ -249,11 +251,7 @@ class NfcPairing private constructor(private val client: NfcClient?, private val
                 }
 
                 result == NfcClaimStatus.WAITING -> {
-                    when {
-                        remoteStatus == NfcClaimStatus.PAIRED -> paired()
-                        waitingSeenDuringClaim && remoteStatus == NfcClaimStatus.NONE -> reset()
-                        else -> waiting()
-                    }
+                    if (remoteStatus == NfcClaimStatus.PAIRED) paired() else waiting()
                 }
 
                 else -> {
@@ -357,6 +355,7 @@ class NfcPairing private constructor(private val client: NfcClient?, private val
     }
 
     private fun clearPending() {
+        recoveringClaim = false
         if (pending == null) return
         pending = null
         client?.savePending(null)

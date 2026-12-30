@@ -28,12 +28,19 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="you2-ae09a.web.app" android:pathPrefix="/nfc/" />
             </intent-filter>
+        </activity>
+        <!-- Android 16+ delivers HTTPS tags through the verified VIEW filter above. -->
+        <activity-alias
+            android:name=".LegacyNfcLink"
+            android:enabled="@bool/legacy_ndef_links"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="https" android:host="you2-ae09a.web.app" android:pathPrefix="/nfc/" />
             </intent-filter>
-        </activity>
+        </activity-alias>
     </application>
 
 </manifest>

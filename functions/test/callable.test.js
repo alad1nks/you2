@@ -48,6 +48,25 @@ test('pairing initializes unnamed profiles only on completion and preserves chos
   assert.equal((await db.doc('users/bob').get()).data().name, 'bob');
 });
 
+test('both profiles get loadable names for Kotlin and Firestore whitespace', async () => {
+  await db.doc('users/alice').update({ name: '\u001c\u00a0' });
+  await db.doc('users/bob').update({ name: '\u3000\t' });
+  await invoke('bob', tokens[1]);
+  const result = await invoke('alice', tokens[0]);
+  assert.equal(result.status, 'paired');
+  for (const uid of ['alice', 'bob']) {
+    assert.deepEqual((await db.doc('users/' + uid).get()).data(), { name: 'you2', coupleId: result.coupleId });
+  }
+});
+
+test('cancel cannot release a reservation after switching accounts', async () => {
+  await invoke('alice', tokens[0]);
+  await assert.rejects(cancelNfcClaim.run({ auth: { uid: 'alice' }, data: { expectedUserId: 'bob' } }),
+    { code: 'unauthenticated' });
+  assert.equal((await db.doc('nfcKits/kit').get()).data().ownerA, 'alice');
+  assert.equal((await db.doc('nfcClaims/alice').get()).data().status, 'waiting');
+});
+
 test('Admin SDK serializes competing claims and cancellation frees the slot', async () => {
   const results = await Promise.allSettled([invoke('alice', tokens[0]), invoke('eve', tokens[0])]);
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);

@@ -78,8 +78,8 @@ From the repository root:
 
 ```sh
 ./scripts/firebase.sh emulators:exec --project demo-you2 --only firestore "node --test functions/test/callable.test.js"
-./scripts/firebase.sh emulators:exec --project demo-you2 --only hosting "node hosting/test.mjs"
-./gradlew :shared:jvmTest --tests '*NfcPairingTest' --tests '*NfcDialogTest'
+node --test --test-concurrency=1 hosting/pairing.test.mjs hosting/release.test.mjs
+./gradlew :shared:jvmTest --tests '*NfcPairingTest' --tests '*NfcDialogTest' --tests '*DesktopNfcBrowserTest'
 ./gradlew :androidApp:assembleDebug
 ```
 
@@ -90,20 +90,61 @@ invokes exported handlers; it does not simulate production App Check attestation
 validate the HTTP token-verification middleware. Production attestation and actual
 NFC dispatch must be checked on physical devices after deployment.
 
+## Release preparation
+
+Use a clean checkout with Node 24.12+, the project CLI and three reviewed **public** inputs.
+Keep the same environment for preparation and the Hosting predeploy hook.
+
+| Variable | Source |
+| --- | --- |
+| `YOU2_ANDROID_SHA256` | Comma-separated, colon-delimited SHA-256 fingerprints for the distributed builds. Include Play App Signing if applicable. Exclude debug and upload-only keys. |
+| `YOU2_APPLE_APP_ID` | Full signed `application-identifier`, including the actual App ID prefix and `.com.alad1nks.you2`. |
+| `YOU2_RECAPTCHA_SITE_KEY` | Public score-based Enterprise site key registered for the Firebase Web app and `you2-ae09a.web.app`. |
+
+Preparation is local. Stop on any error. The first command validates the inputs before replacing
+both ignored association files. The second refreshes the ignored Web directory. Run both for
+every Hosting release, including association changes.
+
+On Windows, run `.\scripts\prepare-nfc-release.ps1` from PowerShell with those environment
+variables set. It locates the Gradle Node runtime if needed and runs all four steps below.
+It has no deployment step. On macOS or Linux run the commands individually.
+
+```sh
+node hosting/prepare.mjs --release
+./gradlew :webApp:stagePairingWeb
+node hosting/verify.mjs --pairing --release
+./scripts/firebase.sh emulators:exec --project demo-you2 --only hosting "node hosting/test.mjs --pairing"
+```
+
+The predeploy hook requires a nonempty AASA and matching approved identifiers, checks the Web
+entry point and compares the staged files to the current Gradle distribution without source maps.
+It also rejects extra files. It cannot determine who owns a certificate or validate attestation.
+Confirm the signing identities and provider settings separately.
+
+Only for an authorized release, update the NFC codebase first. Confirm both functions are active
+in `us-central1` and serving the expected revision before the Hosting step. Check Firestore and
+Storage rules separately. A release of these two components does not require redeploying matching rules.
+
+```sh
+./scripts/firebase.sh deploy --project you2-ae09a --only functions:nfc
+# After checking both functions
+./scripts/firebase.sh deploy --project you2-ae09a --only hosting
+node hosting/test.mjs --live
+```
+
+The live check uses a synthetic path and read-only HTTP requests. It verifies the published page,
+associations, headers, browser entry points and Web assets against the prepared local checkout.
+It does not invoke a callable or reserve a tag.
+
 ## Android test setup
 
 1. Sign in with `./scripts/firebase.sh login`. No global npm/Firebase installation
    is necessary if the existing project CLI and Gradle Node runtime are present.
-2. Prepare Hosting associations with the **SHA-256 signing certificate of the APK
-   being installed**:
-   `node hosting/prepare.mjs ANDROID_SHA256`.
-   Use `./gradlew :androidApp:signingReport` or keytool to obtain the fingerprint.
-   Generated `.well-known` files are ignored by Git because they are signing-specific.
-   `hosting/verify.mjs` validates them before Hosting deployment.
-3. Review and deploy the prepared release when authorized:
-   `./scripts/firebase.sh deploy --project you2-ae09a --only functions:nfc,firestore:rules,hosting`.
-   This updates Functions, Rules and Hosting.
-   It does not create, reset or overwrite kit documents or user data.
+2. Use `./gradlew :androidApp:signingReport` or keytool to obtain the **installed APK's** fingerprint.
+   For local association-only experiments, `node hosting/prepare.mjs ANDROID_SHA256` writes an
+   empty iOS list unless an Apple ID is supplied. Use a separate checkout for such experiments.
+3. Use the [release procedure](#release-preparation) for the public site. Keep debug certificates
+   off the public domain. Manual link entry can exercise debug pairing without domain verification.
 4. Install `androidApp/build/outputs/apk/debug/androidApp-debug.apk` on each Android
    device. Debug builds use the App Check debug provider; release builds contain
    only the Play Integrity provider. Enable/configure App Check for the Firebase app.
@@ -125,24 +166,38 @@ is not proof of domain verification.
 
 Verify the actual APK with `apksigner verify --print-certs you2.apk`. Register its
 certificate SHA-256 in Firebase and SHA-1 for Google sign-in. For Play distribution,
-check the app signing certificate in Play Console separately from the upload key.
+check the app signing certificates in Play Console separately from the upload key.
+For [hybrid signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en),
+register all three distribution certificates with Firebase. Include the classical key for older
+devices and both keys in the hybrid signature. Include all three SHA-256 values in App Links.
 Pass all trusted SHA-256 fingerprints as one comma-separated argument in colon-delimited
 hex, e.g. `node hosting/prepare.mjs "CI_SHA256,PLAY_SHA256"`. This replaces both
 association files. Include the iOS argument below to retain Universal Links.
 Omit debug certificates before public launch.
 
-For association changes alone, deploy with
-`./scripts/firebase.sh deploy --only hosting --project you2-ae09a`.
-Run `node hosting/test.mjs --live` to compare the published files with local output.
+For association changes alone, follow [release preparation](#release-preparation) and skip
+the Functions step if the correct code is already serving traffic.
 Install the APK on a separate device if debug is signed differently. Check
 `adb shell pm get-app-links com.alad1nks.you2` for `verified` and open a test
 link without specifying a package.
 
-Enable the Play Integrity API and confirm the Cloud project link in Play Console.
-App Links verification does not verify App Check. With the default
-`PLAY_RECOGNIZED` requirement, an unpublished APK cannot pass attestation.
-Test the Play-distributed build on a physical device before sign-off.
-See [Firebase's distribution guidance](https://firebase.google.com/docs/app-check/android/play-integrity-provider).
+Test cold and warm starts. Before Android 16, the legacy alias receives HTTPS NDEF tags.
+On Android 16+ the app uses verified VIEW links for HTTPS tags. On Android 17 tap the
+[system notification](https://developer.android.com/develop/connectivity/nfc/nfc) to open the link.
+
+Enable the Play Integrity API and link the Play Console app to `you2-ae09a`.
+For Google Play and direct APK distribution, follow
+[Firebase's mixed distribution settings](https://firebase.google.com/docs/app-check/android/play-integrity-provider).
+Require `PLAY_RECOGNIZED`, leave `LICENSED` optional and leave the explicit minimum device
+integrity level unset. [Play recognition](https://developer.android.com/google/play/integrity/verdicts)
+requires a version and signing certificate known to Google Play. An unpublished CI build
+can verify App Links and still fail App Check.
+
+For direct downloads, use the [signed universal APK from Play Console](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
+to keep the same signature across both channels. [Automatic protection](https://support.google.com/googleplay/android-developer/answer/10183279)
+can redirect a direct install to Google Play. Check the intended installation flow and compare
+the actual distribution certificates with Firebase and `YOU2_ANDROID_SHA256` before releasing.
+Test a Play install and a direct APK install on physical devices, including a protected NFC call from each.
 
 ## iOS preparation
 
@@ -152,11 +207,16 @@ claims survive restart and are bound to an account once submitted. The Xcode tar
 includes FirebaseFunctions, FirebaseAppCheck, Associated Domains and App Attest.
 Debug uses the App Check debug provider. Release uses App Attest.
 
-For a physical iPhone, configure Apple signing and Associated Domains, register
-App Check and supply the actual **application identifier prefix** (usually the Team
-ID) with `node hosting/prepare.mjs ANDROID_SHA256 PREFIX.com.alad1nks.you2`. Then
-publish the AASA file and install a signed build. An unsigned simulator build tests
-compilation only; it cannot validate an NFC tap or production attestation.
+For a physical iPhone, set `TEAM_ID` in the ignored `iosApp/Configuration/Signing.local.xcconfig`
+or pass it as an xcodebuild setting. Register the team in Firebase, configure Associated Domains
+and enable App Attest in App Check. The App ID prefix can differ from the Team ID.
+On macOS, point `SIGNED_APP_PATH` at the signed Release .app and read both public values with
+`sh scripts/verify-ios-nfc.sh --print-ids "$SIGNED_APP_PATH"`. The script checks the signature,
+entitlements, bundled project and sign-in callback before printing the values. Use `TEAM_ID` for
+Xcode and Firebase. Set `YOU2_APPLE_APP_ID` to the full signed identifier for Hosting and run
+`sh scripts/verify-ios-nfc.sh "$SIGNED_APP_PATH"` to verify the match. Install after the AASA is published.
+Test a Universal Link and tap the background NDEF notification on the phone. An unsigned simulator
+build cannot validate a physical scan or production attestation.
 
 With the Android association already prepared, run
 `node hosting/prepare.mjs --ios PREFIX.com.alad1nks.you2` to update just the AASA file.
@@ -180,12 +240,15 @@ must match the signed app and cover `/nfc/*`. Until it is published, sign in and
    when the Web bundle is present. The page passes the token in a same-origin fragment.
    Web removes it from history before Firebase starts. An unconfirmed link lives in
    memory until the tab reloads. Reopen or paste it again after a reload.
-4. On Desktop, paste a link, open the browser and sign in with the same account. A
+4. On Desktop, paste a link, open the browser and sign in with the same account. Desktop
+   checks the public Web entry point without any tag or credentials before opening the browser. A
    one-use loopback redirect keeps the link out of process arguments. The browser checks
    the expected UID and asks for confirmation. A different account must be rejected.
    No Firebase credentials are passed between apps. Desktop polls the account's own
    Firestore claim and profile every 15 seconds. Open the waiting status in the browser
-   to cancel explicitly. Closing either window does not cancel the reservation.
+   to cancel explicitly. Closing either window does not cancel the reservation. Keep App Check
+   enforcement on the callables. Desktop reads Firestore via REST without App Check, so enforcing
+   it project-wide for Firestore or Storage would also affect ordinary Desktop operations.
 
 ## UI and release checks
 

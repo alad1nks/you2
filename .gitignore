@@ -23,6 +23,7 @@ node_modules/
 # Local Firebase client configuration
 google-services.json
 GoogleService-Info.plist
+iosApp/Configuration/Signing.local.xcconfig
 client_secret_*.json
 .firebase/
 hosting/public/.well-known/

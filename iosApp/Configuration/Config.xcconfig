@@ -1,4 +1,5 @@
-TEAM_ID=
+// Local signing settings can define TEAM_ID without editing this tracked file.
+#include? "Signing.local.xcconfig"
 
 PRODUCT_NAME=you2
 PRODUCT_BUNDLE_IDENTIFIER=com.alad1nks.you2

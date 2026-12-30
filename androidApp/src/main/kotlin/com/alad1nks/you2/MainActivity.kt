@@ -2,6 +2,7 @@ package com.alad1nks.you2
 
 import android.content.Intent
 import android.graphics.Color
+import android.nfc.NfcAdapter
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -20,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         nfcPairing = NfcPairing(FirebaseNfcClient(applicationContext))
         // A recreation restores persisted state instead of replaying the launch intent.
-        if (savedInstanceState == null) intent?.dataString?.let(nfcPairing::receiveUrl)
+        if (savedInstanceState == null) receiveLink(intent)
 
         setContent {
             App(nfcPairing = nfcPairing, onDarkThemeChanged = { darkTheme ->
@@ -36,7 +37,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.dataString?.let(nfcPairing::receiveUrl)
+        receiveLink(intent)
+    }
+
+    private fun receiveLink(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW ||
+            (Build.VERSION.SDK_INT < 36 && intent.action == NfcAdapter.ACTION_NDEF_DISCOVERED)
+        ) {
+            intent.dataString?.let(nfcPairing::receiveUrl)
+        }
     }
 
     override fun onDestroy() {

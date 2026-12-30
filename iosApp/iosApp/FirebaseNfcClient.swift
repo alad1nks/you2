@@ -28,6 +28,7 @@ final class FirebaseNfcClient: NfcClient {
     func claim(userId: String, token: String, complete: @escaping (NfcClaimStatus?, NfcFailure?) -> Void) {
         guard Auth.auth().currentUser?.uid == userId else { complete(nil, .access); return }
         functions.httpsCallable("claimNfcTag").call(["token": token, "expectedUserId": userId]) { result, error in
+            guard Auth.auth().currentUser?.uid == userId else { return }
             if let error { complete(nil, Self.failure(error)); return }
             let value = (result?.data as? [String: Any])?["status"] as? String
             switch value {
@@ -40,8 +41,11 @@ final class FirebaseNfcClient: NfcClient {
 
     func cancel(userId: String, complete: @escaping (NfcFailure?) -> Void) {
         guard Auth.auth().currentUser?.uid == userId else { complete(.access); return }
-        functions.httpsCallable("cancelNfcClaim").call(["expectedUserId": userId]) { _, error in
-            complete(error.map(Self.failure))
+        functions.httpsCallable("cancelNfcClaim").call(["expectedUserId": userId]) { result, error in
+            guard Auth.auth().currentUser?.uid == userId else { return }
+            if let error { complete(Self.failure(error)); return }
+            let status = (result?.data as? [String: Any])?["status"] as? String
+            complete(status == "cancelled" ? nil : .unknown)
         }
     }
 
@@ -69,7 +73,7 @@ final class FirebaseNfcClient: NfcClient {
         case .alreadyExists: return .claimed
         case .failedPrecondition: return .conflict
         case .unauthenticated, .permissionDenied: return .access
-        case .unavailable, .deadlineExceeded: return .network
+        case .unavailable, .deadlineExceeded, .resourceExhausted: return .network
         default: return .unknown
         }
     }
