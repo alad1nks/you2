@@ -44,6 +44,7 @@ class FirebaseNfcClient(context: Context) : NfcClient {
         if (auth.currentUser?.uid != userId) return complete(null, NfcFailure.ACCESS)
         functions.getHttpsCallable("claimNfcTag")
             .call(mapOf("token" to token, "expectedUserId" to userId)).addOnCompleteListener { task ->
+                if (auth.currentUser?.uid != userId) return@addOnCompleteListener
                 if (task.isSuccessful) {
                     val status = (task.result.data as? Map<*, *>)?.get("status")
                     val parsed =
@@ -62,7 +63,9 @@ class FirebaseNfcClient(context: Context) : NfcClient {
     override fun cancel(userId: String, complete: (NfcFailure?) -> Unit) {
         if (auth.currentUser?.uid != userId) return complete(NfcFailure.ACCESS)
         functions.getHttpsCallable("cancelNfcClaim").call(mapOf("expectedUserId" to userId)).addOnCompleteListener {
-            complete(if (it.isSuccessful) null else failure(it.exception))
+            if (auth.currentUser?.uid != userId) return@addOnCompleteListener
+            val status = if (it.isSuccessful) (it.result.data as? Map<*, *>)?.get("status") else null
+            complete(if (status == "cancelled") null else failure(it.exception))
         }
     }
 
@@ -97,7 +100,7 @@ class FirebaseNfcClient(context: Context) : NfcClient {
             Code.ALREADY_EXISTS -> NfcFailure.CLAIMED
             Code.FAILED_PRECONDITION -> NfcFailure.CONFLICT
             Code.UNAUTHENTICATED, Code.PERMISSION_DENIED -> NfcFailure.ACCESS
-            Code.UNAVAILABLE, Code.DEADLINE_EXCEEDED -> NfcFailure.NETWORK
+            Code.UNAVAILABLE, Code.DEADLINE_EXCEEDED, Code.RESOURCE_EXHAUSTED -> NfcFailure.NETWORK
             else -> NfcFailure.UNKNOWN
         }
 }

@@ -96,7 +96,9 @@ export async function claimTag(db, uid, token, timestamp) {
     tx.set(newPairRef, { memberIds: members, inviteId: null, createdAt: timestamp() });
     // New profiles can still have an empty name. All clients require nonblank
     // names when loading a completed space. Never derive one from private email.
-    const membership = profile => profile.name.trim() ? { coupleId } : { coupleId, name: 'you2' };
+    // Match Kotlin isBlank and the Unicode whitespace policy in firestore.rules.
+    const membership = profile => /^[\p{Z}\x09-\x0D\x1C-\x1F]*$/u.test(profile.name)
+      ? { coupleId, name: 'you2' } : { coupleId };
     tx.update(userRef, membership(user));
     tx.update(partnerRef, membership(partner));
     tx.update(kitRef, { [ownerKey]: uid, coupleId });

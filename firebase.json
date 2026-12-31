@@ -2,12 +2,13 @@
   "functions": [{ "source": "functions", "codebase": "nfc" }],
   "hosting": {
     "public": "hosting/public",
-    "predeploy": ["node hosting/verify.mjs"],
+    "predeploy": ["node hosting/verify.mjs --pairing --release"],
     "ignore": ["**/node_modules/**"],
     "headers": [
       { "regex": "^[/\\\\]\\.well-known[/\\\\].*", "headers": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cache-Control", "value": "public,max-age=300" }] },
       { "regex": ".*", "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] },
-      { "regex": "^[/\\\\]nfc[/\\\\].*", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+      { "regex": "^[/\\\\]nfc[/\\\\].*", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+      { "regex": "^[/\\\\](pairing\\.js|app[/\\\\].*)$", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ],
     "rewrites": [{ "source": "/nfc/**", "destination": "/index.html" }]
   },

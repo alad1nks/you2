@@ -107,7 +107,8 @@ connected device or emulator. For signed builds see [Release signing](#release-s
 
 Use macOS and Xcode 26.2 or newer with the iOS 18.2 deployment target. Open
 [iosApp.xcodeproj](iosApp/iosApp.xcodeproj) and let Swift Package Manager resolve Firebase and
-GoogleSignIn. For a device build, set the team and check the bundle ID in
+GoogleSignIn. For a device build, set `TEAM_ID` in the ignored
+`iosApp/Configuration/Signing.local.xcconfig` or pass it to xcodebuild. Check the bundle ID in
 [Config.xcconfig](iosApp/Configuration/Config.xcconfig).
 
 Download `GoogleService-Info.plist` for `com.alad1nks.you2` into `iosApp/iosApp/` beside
@@ -419,15 +420,23 @@ quotes the emulator list and uses the batch wrapper inside the command.
   ".\gradlew.bat :shared:jvmTest --tests *DesktopFirestoreIntegrationTest"
 ```
 
-For Hosting, first [prepare the local associations](functions/README.md#android-test-setup).
+Run the Hosting tests with temporary associations, a disposable Web fixture and the project CLI.
+They leave your prepared files alone.
+
+```sh
+node --test --test-concurrency=1 hosting/pairing.test.mjs hosting/release.test.mjs webApp/src/webTest/app-locale.test.cjs
+```
+
+For a [full release check](functions/README.md#release-preparation), set the three public inputs first.
 `hosting/prepare.mjs` normally replaces **both** ignored files in `hosting/public/.well-known/`.
 Pass all Android fingerprints together and include the Apple app ID as an argument or through
 `YOU2_APPLE_APP_ID` to retain iOS associations. Use `--ios` to update only the Apple association.
 
 ```sh
-node hosting/verify.mjs
-node --test hosting/pairing.test.mjs
-./scripts/firebase.sh emulators:exec --project demo-you2 --only hosting "node hosting/test.mjs"
+node hosting/prepare.mjs --release
+./gradlew :webApp:stagePairingWeb
+node hosting/verify.mjs --pairing --release
+./scripts/firebase.sh emulators:exec --project demo-you2 --only hosting "node hosting/test.mjs --pairing"
 ```
 
 ### Screenshot regression tests
@@ -470,13 +479,14 @@ Use designated test accounts and hardware for the flows that local tests cannot 
 | --- | --- | --- |
 | [PR checks](.github/workflows/pr-checks.yml) | PR to `main` or `master` | Builds, lint, screenshots, Firebase tests |
 | [Generate screenshots](.github/workflows/generate-screenshots.yml) | Manual on a feature branch | Updates references |
-| [Android CI](.github/workflows/build-and-deploy.yml) | Push to `main` | Tests, signs and publishes `you2/you2.apk` |
-| [Release](.github/workflows/release.yml) | Push to `release/*` | Tests, signs and publishes `you2/you2.aab` |
+| [Android CI](.github/workflows/build-and-deploy.yml) | Push to `main` | Tests, signs and uploads `you2.apk` to Actions |
+| [Release](.github/workflows/release.yml) | Push to `release/*` | Tests, signs and uploads `you2.aab` to Actions |
 
 PR checks build Android debug, the iOS release framework and unsigned Swift simulator app, production
 JS webpack and JVM jars. They compile Desktop Java and run Desktop tests on Linux and Windows.
-Firebase jobs cover rules, NFC callable handlers, Web with Firestore and Storage, and Desktop auth
-and Firestore with just the Firestore emulator. Run the Desktop photo and Hosting checks locally.
+Firebase jobs cover rules, NFC callable handlers, Hosting and both Web and Desktop with
+Firestore and Storage emulators. Device dispatch, signed associations and attestation still need
+[release checks](functions/README.md#ui-and-release-checks).
 
 ### Release signing
 
@@ -493,9 +503,14 @@ Release builds shrink code and resources. Archive `androidApp/build/outputs/mapp
 with the published version.
 
 Android CI builds restore the full `GOOGLE_SERVICES_JSON` secret, which fork PRs cannot access.
-Publishing workflows also use `KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD`, `KEYSTORE_PASSWORD`
-and `ACCESS_TOKEN`. They upload the `app-release` artifact and commit it to
-`alad1nks/alad1nks.github.io` under `you2/`.
+The signing workflows use `KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD` and `KEYSTORE_PASSWORD`.
+Push a reviewed commit to `release/internal-*` to build a signed AAB in Actions and skip the
+download site even if a token is available. The artifact expires after one day and is accessible
+to users with read access to the repository.
+For other release branches and Android CI, the [site copy job](.github/workflows/publish-android.yml) updates
+`alad1nks/alad1nks.github.io` under `you2/` when the Actions secret `ACCESS_TOKEN` has write access
+to that repository. A missing secret produces a warning and skips the copy. A rejected token or
+failed push fails the job. These workflows do not submit releases to Google Play.
 
 ### Firebase deployment
 
@@ -511,5 +526,5 @@ gcloud storage buckets update gs://you2-ae09a.firebasestorage.app --cors-file=st
 
 The first command uses the project Firebase CLI after login. The second requires the Google Cloud
 CLI and applies the reviewed CORS policy. For the separate Functions and Hosting release, follow
-[the NFC deployment guide](functions/README.md#android-test-setup) and
+[the NFC deployment guide](functions/README.md#release-preparation) and
 [verify the published associations](functions/README.md#android-release-checks).

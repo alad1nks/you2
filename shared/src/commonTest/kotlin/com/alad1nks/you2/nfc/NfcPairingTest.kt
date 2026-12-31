@@ -135,6 +135,42 @@ class NfcPairingTest {
     }
 
     @Test
+    fun serverConfirmationSurvivesLostCallableResponseInEitherOrder() {
+        for (status in listOf(NfcClaimStatus.WAITING, NfcClaimStatus.PAIRED)) {
+            for (snapshotFirst in listOf(true, false)) {
+                val client = FakeClient()
+                val pairing = NfcPairing(client)
+                pairing.session("alice", true, false)
+                pairing.receiveUrl(url)
+                pairing.confirm()
+                if (snapshotFirst) client.observeCallback(status, null)
+                client.finish(null, NfcFailure.NETWORK)
+                if (!snapshotFirst) client.observeCallback(status, null)
+                assertNull(client.saved)
+                pairing.retry()
+                assertEquals(1, client.calls.size)
+                val expected = if (status == NfcClaimStatus.WAITING) NfcPhase.WAITING else NfcPhase.PAIRED
+                assertEquals(expected, pairing.state.value.phase)
+            }
+        }
+    }
+
+    @Test
+    fun restartRecoversConfirmedReservationWithoutReplayingPersistedLink() {
+        val client = FakeClient(NfcPending(token, "alice"))
+        val pairing = NfcPairing(client)
+        pairing.session("alice", false, false)
+        client.observeCallback(NfcClaimStatus.WAITING, null)
+        pairing.session("alice", true, false)
+        assertNull(client.saved)
+        assertEquals(NfcPhase.WAITING, pairing.state.value.phase)
+        client.observeCallback(NfcClaimStatus.NONE, null)
+        pairing.confirm()
+        assertTrue(client.calls.isEmpty())
+        assertEquals(NfcPhase.IDLE, pairing.state.value.phase)
+    }
+
+    @Test
     fun restartRetriesOnlyForBoundAccount() {
         val client = FakeClient(NfcPending(token, "alice"))
         val restored = NfcPairing(client)

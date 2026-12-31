@@ -1,0 +1,60 @@
+name: Copy Android artifact to the download site
+
+on:
+  workflow_call:
+    inputs:
+      filename:
+        type: string
+        required: true
+    secrets:
+      ACCESS_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      CAN_PUBLISH: ${{ secrets.ACCESS_TOKEN != '' }}
+    steps:
+      - name: Report missing access to the download site
+        if: env.CAN_PUBLISH != 'true'
+        run: |
+          echo "::warning::ACCESS_TOKEN is missing. Download app-release from Actions. The site was not updated."
+          echo "Site copy skipped because ACCESS_TOKEN is missing. The app-release artifact is available in this run." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check out the download site
+        if: env.CAN_PUBLISH == 'true'
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: alad1nks/alad1nks.github.io
+          token: ${{ secrets.ACCESS_TOKEN }}
+
+      - name: Download signed Android build
+        if: env.CAN_PUBLISH == 'true'
+        uses: actions/download-artifact@v8.0.1
+        with:
+          name: app-release
+          path: you2
+
+      - name: Update the selected file
+        if: env.CAN_PUBLISH == 'true'
+        env:
+          FILENAME: ${{ inputs.filename }}
+        run: |
+          case "$FILENAME" in
+            you2.apk|you2.aab) ;;
+            *) exit 1 ;;
+          esac
+          test -s "you2/$FILENAME"
+          git add -- "you2/$FILENAME"
+          if git diff --cached --quiet; then
+            echo "The site already has this build."
+            exit 0
+          fi
+          git config --local user.name 'alad1nks'
+          git config --local user.email 'alad1nks@users.noreply.github.com'
+          git commit -m "Update $FILENAME"
+          git push
